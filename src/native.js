@@ -19,7 +19,11 @@ function init() {
       if (t.status === 'notDetermined') await AdMob.requestTrackingAuthorization();
     } catch (e) {}
     await AdMob.initialize({ initializeForTesting: TEST });
-  })().catch(() => {});
+  })().catch(() => {}).finally(() => {
+    // izin pencereleri iOS'ta oyun sesini askıya alabilir: kapanınca sesi uyandır
+    window.dispatchEvent(new Event('nativewake'));
+    setTimeout(() => window.dispatchEvent(new Event('nativewake')), 800);
+  });
   return initP;
 }
 
@@ -72,7 +76,10 @@ function audioPlayback() {
 
 if (Capacitor.isNativePlatform()) {
   audioPlayback();
-  window.NativeAd = { show };
-  const go = () => setTimeout(load, 1200);
-  if (document.readyState === 'complete') go(); else addEventListener('load', go);
+  window.NativeAd = {
+    show,
+    prep: () => { load(); },
+    privacy: async () => { await init(); await AdMob.showPrivacyOptionsForm(); },
+  };
+  // izin pencereleri oyuncu menüye geçince (prep) ya da ilk reklamda çıkar
 }
