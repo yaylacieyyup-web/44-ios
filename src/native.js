@@ -2,6 +2,7 @@
 // Kimlikler derlemede ios-config.json'dan gelir (__REWARD_ID__, __AD_TEST__).
 import { Capacitor } from '@capacitor/core';
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
+import { SocialLogin } from '@capgo/capacitor-social-login';
 
 const REWARD_ID = __REWARD_ID__;
 const TEST = __AD_TEST__;
@@ -63,6 +64,49 @@ async function show(kind) {
   return rewarded;
 }
 
+// Apple ile giriş: Firebase için ham nonce oyuna, SHA-256 özeti Apple'a gider
+async function sha256hex(t) {
+  const b = new TextEncoder().encode(t);
+  if (crypto && crypto.subtle) {
+    const h = await crypto.subtle.digest('SHA-256', b);
+    return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  return sha256js(b);
+}
+function sha256js(m) {
+  const K = [], H = [1779033703, -1150833019, 1013904242, -1521486534, 1359893119, -1694144372, 528734635, 1541459225];
+  for (let i = 0, n = 2; i < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) K[i++] = (Math.cbrt(n) * 2 ** 32) | 0; }
+  const l = m.length, w = new Uint8Array(((l + 9 + 63) >> 6) << 6); w.set(m); w[l] = 0x80;
+  const dv = new DataView(w.buffer); dv.setUint32(w.length - 4, l * 8);
+  const r = (x, n) => (x >>> n) | (x << (32 - n)), W = new Int32Array(64);
+  for (let o = 0; o < w.length; o += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getInt32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const a = W[i - 15], b = W[i - 2];
+      W[i] = (W[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + W[i - 7] + (r(b, 17) ^ r(b, 19) ^ (b >>> 10))) | 0;
+    }
+    let [A, B, C, D, E, F, G, X] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (X + (r(E, 6) ^ r(E, 11) ^ r(E, 25)) + ((E & F) ^ (~E & G)) + K[i] + W[i]) | 0;
+      const t2 = ((r(A, 2) ^ r(A, 13) ^ r(A, 22)) + ((A & B) ^ (A & C) ^ (B & C))) | 0;
+      X = G; G = F; F = E; E = (D + t1) | 0; D = C; C = B; B = A; A = (t1 + t2) | 0;
+    }
+    [A, B, C, D, E, F, G, X].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+let slInit = null;
+async function apple() {
+  slInit = slInit || SocialLogin.initialize({ apple: {} });
+  await slInit;
+  const a = new Uint8Array(24); crypto.getRandomValues(a);
+  const raw = [...a].map(x => x.toString(16).padStart(2, '0')).join('');
+  const r = await SocialLogin.login({ provider: 'apple', options: { scopes: ['email', 'name'], nonce: await sha256hex(raw) } });
+  const res = (r && r.result) || {};
+  if (!res.idToken) throw new Error('APPLE_NO_TOKEN');
+  return { idToken: res.idToken, nonce: raw, email: (res.profile && res.profile.email) || '' };
+}
+
 // iPhone'un sessiz düğmesi açıkken de oyun sesi ve müzik çalsın:
 // iOS 17+ için Audio Session API, daha eskiler için ilk dokunuşta sessiz bir <audio> döngüsü
 function audioPlayback() {
@@ -78,6 +122,7 @@ if (Capacitor.isNativePlatform()) {
   audioPlayback();
   window.NativeAd = {
     show,
+    apple,
     prep: () => { load(); },
     privacy: async () => { await init(); await AdMob.showPrivacyOptionsForm(); },
   };

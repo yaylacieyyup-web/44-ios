@@ -48,10 +48,19 @@ def bundle_id():
     b = api('GET', '/bundleIds?filter[identifier]=' + BUNDLE)['data']
     b = [x for x in b if x['attributes']['identifier'] == BUNDLE]
     if b:
-        return b[0]
-    print('Paket kimligi olusturuluyor:', BUNDLE)
-    return api('POST', '/bundleIds', {'data': {'type': 'bundleIds', 'attributes': {
-        'identifier': BUNDLE, 'name': '44', 'platform': 'IOS'}}})['data']
+        b = b[0]
+    else:
+        print('Paket kimligi olusturuluyor:', BUNDLE)
+        b = api('POST', '/bundleIds', {'data': {'type': 'bundleIds', 'attributes': {
+            'identifier': BUNDLE, 'name': '44', 'platform': 'IOS'}}})['data']
+    caps = api('GET', '/bundleIds/%s/bundleIdCapabilities' % b['id'])['data']
+    if not any(c['attributes'].get('capabilityType') == 'APPLE_ID_AUTH' for c in caps):
+        print('Apple ile giris yetkisi aciliyor')
+        api('POST', '/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities', 'attributes': {
+            'capabilityType': 'APPLE_ID_AUTH', 'settings': [{'key': 'APPLE_ID_AUTH_APP_CONSENT',
+                                                            'options': [{'key': 'PRIMARY_APP_CONSENT'}]}]},
+            'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': b['id']}}}}})
+    return b
 
 
 def setup():

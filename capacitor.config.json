@@ -8,5 +8,16 @@
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SocialLogin": {
+      "providers": {
+        "google": false,
+        "apple": true,
+        "facebook": false,
+        "twitter": false
+      },
+      "logLevel": 1
+    }
   }
 }

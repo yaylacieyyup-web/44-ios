@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""iOS projesini ayarlar: Info.plist (ad, AdMob, izleme izni), yalnızca iPhone + dikey ekran, ikon ve açılış ekranı.
+"""iOS projesini ayarlar: Info.plist (ad, AdMob, izleme izni), Apple ile giriş izni, yalnızca iPhone + dikey ekran, ikon ve açılış ekranı.
 `npx cap sync ios` sonrasında (yerelde ve GitHub Actions'ta) çalıştırılır. Tekrar çalıştırmak güvenlidir."""
 import json, os, plistlib, re, shutil
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -29,8 +29,13 @@ d['NSUserTrackingUsageDescription'] = ('Bu izin, sana daha ilgili reklamlar gös
 d['SKAdNetworkItems'] = [{'SKAdNetworkIdentifier': 'cstr6suwn9.skadnetwork'}]
 plistlib.dump(d, open(p, 'wb'))
 
+plistlib.dump({'com.apple.developer.applesignin': ['Default']}, open(os.path.join(app, 'App.entitlements'), 'wb'))
+
 pb = os.path.join(R, 'ios', 'App', 'App.xcodeproj', 'project.pbxproj')
 s = open(pb).read()
+if 'CODE_SIGN_ENTITLEMENTS' not in s:
+    s, n = re.subn(r'(\n(\s*)CODE_SIGN_STYLE = Automatic;)', r'\n\2CODE_SIGN_ENTITLEMENTS = App/App.entitlements;\1', s)
+    assert n == 2, n
 s = re.sub(r'PRODUCT_BUNDLE_IDENTIFIER = [^;]+;', 'PRODUCT_BUNDLE_IDENTIFIER = %s;' % cfg['bundleId'], s)
 s = re.sub(r'MARKETING_VERSION = [^;]+;', 'MARKETING_VERSION = %s;' % cfg.get('version', '1.0'), s)
 s = re.sub(r'IPHONEOS_DEPLOYMENT_TARGET = [^;]+;', 'IPHONEOS_DEPLOYMENT_TARGET = 15.0;', s)
