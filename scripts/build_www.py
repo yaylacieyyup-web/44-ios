@@ -14,6 +14,8 @@ for d in ('gorsel', 'muzik', 'ses'):
     shutil.copytree(os.path.join(SRC, d), os.path.join(W, d))
 s = open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
 
+shutil.copy(os.path.join(R, 'res', 'sessiz.mp3'), os.path.join(W, 'sessiz.mp3'))
+
 # three.js
 shutil.copy(os.path.join(R, 'node_modules', 'three', 'build', 'three.min.js'), os.path.join(W, 'three.min.js'))
 s, n = re.subn(r'<script src="https://cdnjs\.cloudflare\.com/ajax/libs/three\.js/r128/three\.min\.js"></script>',

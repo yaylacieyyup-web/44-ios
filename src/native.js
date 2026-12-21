@@ -59,7 +59,19 @@ async function show(kind) {
   return rewarded;
 }
 
+// iPhone'un sessiz düğmesi açıkken de oyun sesi ve müzik çalsın:
+// iOS 17+ için Audio Session API, daha eskiler için ilk dokunuşta sessiz bir <audio> döngüsü
+function audioPlayback() {
+  try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) {}
+  const a = new Audio('sessiz.mp3');
+  a.loop = true; a.setAttribute('playsinline', '');
+  const kick = () => { a.play().catch(() => {}); };
+  ['touchend', 'pointerup', 'click'].forEach(ev => addEventListener(ev, kick, { once: true, capture: true }));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) a.pause(); else kick(); });
+}
+
 if (Capacitor.isNativePlatform()) {
+  audioPlayback();
   window.NativeAd = { show };
   const go = () => setTimeout(load, 1200);
   if (document.readyState === 'complete') go(); else addEventListener('load', go);
