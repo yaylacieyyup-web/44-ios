@@ -1,0 +1,12 @@
+{
+  "appId": "com.yaylacigames.game44",
+  "appName": "44",
+  "webDir": "www",
+  "backgroundColor": "#f4f1f9",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile"
+  }
+}
