@@ -1284,7 +1284,7 @@ const ACC={
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(((j.error&&j.error.message)||'HATA').split(' ')[0]);return j},
  set(j,em){FB.a={id:j.idToken,rt:j.refreshToken,u:j.localId,exp:Date.now()+(+j.expiresIn||3600)*1e3,em};FB.fail=0;try{localStorage.setItem('tek3d-fb',JSON.stringify(FB.a))}catch(e){}},
  async signup(em,pw){let a=null;try{a=await FB.auth()}catch(e){}
-  const j=a?await this.call('update',{idToken:a.id,email:em,password:pw,returnSecureToken:true}):await this.call('signUp',{email:em,password:pw,returnSecureToken:true});
+  const j=await this.call('signUp',a?{idToken:a.id,email:em,password:pw,returnSecureToken:true}:{email:em,password:pw,returnSecureToken:true});
   this.set(j,em);await this.push().catch(()=>{})},
  async login(em,pw){const j=await this.call('signInWithPassword',{email:em,password:pw,returnSecureToken:true});
   for(const b in PRO.lb)PRO.lbq[b]=Math.max(PRO.lbq[b]||0,PRO.lb[b]);PRO.lb={};this.set(j,em);await this.pull();await this.push()},
