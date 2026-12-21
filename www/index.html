@@ -261,6 +261,7 @@ body.night #cue span{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 @media(max-height:500px) and (orientation:landscape){#ov button{min-width:150px}}
 @media(max-width:340px){#home .top h1{font-size:20px}.pill{padding:0 9px;gap:4px}.hb{gap:4px}}
 @media(prefers-reduced-motion:reduce){.cover .art,#home:not(.off) .cover,#cue svg,#score.bump{animation:none}}
+#paper.yol .plk i,#paper.yol #pst>div:last-child{display:none}
 </style>
 <script src="native.js"></script>
 </head>
@@ -525,6 +526,7 @@ Akçakoca|AKÇAKOCA'DA DENİZ HAVASI|Fındık bahçelerinden sahile indi|#2f9ab0
 const BR_='#6b4a2a',GR_='#4f9a4a';
 const bowl=(fill,top)=>`<path d="M10 48h80c0 22-18 38-40 38S10 70 10 48z" fill="#fff" stroke="#e2dccf" stroke-width="2"/><ellipse cx="50" cy="48" rx="40" ry="9" fill="${fill}"/>${top||''}`;
 const ICON={
+ yolx:`<path d="M30 94L46 6h8l16 88z" fill="#5a5f6e"/><path d="M50 12v10M50 34v12M50 58v14M50 82v10" stroke="#ffd34a" stroke-width="4" stroke-linecap="round"/>`,
  kebap:`<rect x="6" y="48" width="88" height="4" rx="2" fill="#9aa0aa"/>${[16,32,48,64].map((x,i)=>`<rect x="${x}" y="36" width="14" height="28" rx="7" fill="${i%2?'#e8a33c':'#8a3b22'}"/>`).join('')}<circle cx="86" cy="50" r="5" fill="#9aa0aa"/><path d="M14 78c10-8 26-8 36 0" stroke="#4f9a4a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="68" cy="78" r="7" fill="#e0453a"/>`,
  dag:`<circle cx="74" cy="28" r="11" fill="#ffc94a"/><path d="M4 88L36 30l18 28 10-14 32 44z" fill="#6c7fa8"/><path d="M36 30l9 16-6-3-5 6-6-5z" fill="#fff"/>`,
  kaymak:bowl('#fff8e6','<path d="M30 46c8-6 30-6 40 0" stroke="#e8b43a" stroke-width="5" fill="none" stroke-linecap="round"/>'),
@@ -719,10 +721,14 @@ function paper(sc){
   if(sc<=TOT){const d=DN[sc-82],ps=d.no==='PS';return{w:1,gul:ps,no:d.no,il:d.il,t:d.t,h:d.h,s:d.s,c:ps?'#b3243a':d.r.c,img:ps?'filistin':d.r.img,reg:d.r.n===d.il?'':d.r.n,lap:0,at:d.lc}}
   const e=EFS[hash('e'+sc)%EFS.length],r=efr(sc);return{w:2,no:'★'.repeat(r[2]),il:'Dünya turu tamam',t:'Efsane baskı · '+sc+' puan',h:e[0],s:e[1],c:r[3],img:'efsane',reg:r[1].toLocaleUpperCase('tr'),lap:0,at:'dünya turunun ötesinde'}}
 
+/* il/ülke turu sadece Taş ve Halka'da; Yol'un sonucu sade: skor ve rekor */
+const TOUR=k=>k!=='yol';
+function paperK(k,sc){if(TOUR(k))return paper(sc);const b=best.yol||0;
+  return{no:String(sc),il:'Yol',t:sc>0&&sc>=b?'Yeni rekor':'Rekor '+b,h:sc<1?'Yola çıkmadı':sc+' dönüş',s:sc<1?'Bir dahakine ilk virajı al':'Virajları tek parmakla aldın',c:'#d9682f',i:'yolx',lap:0,at:''}}
 let popT;
 function win(p,txt){S.score+=p;const se=$('score');se.textContent=S.score;se.classList.remove('bump');void se.offsetWidth;se.classList.add('bump');if(txt&&txt.includes('Tam'))shk=.2;prog();if(txt){const e=$('pop');e.textContent=txt+(p>1?'  +'+p:'');e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(popT);popT=setTimeout(()=>e.classList.remove('on'),700)}}
 function lose(t){if(S.over||S.hold)return;if(revAsk(t))return;S.over=true;const cp0=cpOf(G.id);$('cpb').hidden=true;MUS.duck(.35);SFX.chargeOff();SFX.lose();SFX.vib([90,60,160]);const k=G.id,nw=S.score>(best[k]||0)&&S.score>0;if(nw){best[k]=S.score;try{localStorage.setItem('tek3d-best',JSON.stringify(best))}catch(e){}}cue();const gain=record(k);
-  const P=paper(S.score);$('paper').style.setProperty('--pc',P.c);$('paper').classList.toggle('w',!!P.w);$('paper').classList.toggle('gold',P.w===2);$('ov').classList.toggle('gul',!!P.gul);if(P.gul)roses();$('fin').textContent=P.no;$('pil').textContent=P.il.toLocaleUpperCase('tr');
+  const P=paperK(k,S.score);$('paper').classList.toggle('yol',!TOUR(k));$('paper').style.setProperty('--pc',P.c);$('paper').classList.toggle('w',!!P.w);$('paper').classList.toggle('gold',P.w===2);$('ov').classList.toggle('gul',!!P.gul);if(P.gul)roses();$('fin').textContent=P.no;$('pil').textContent=P.il.toLocaleUpperCase('tr');
   $('lap').textContent=P.reg||'';$('lap').classList.toggle('on',!!P.reg);$('pthing').textContent=P.t;$('pico').innerHTML=P.img?'<img src="gorsel/dunya-'+P.img+'.webp" alt="">':'<svg viewBox="0 0 100 100">'+ICON[P.i]+'</svg>';const yl=G.id==='yol',tr=n=>n.toLocaleString('tr-TR');$('sj').textContent=tr(S.j);$('sjl').textContent=yl?'dönüş':'zıplama';$('st').textContent=tr(PRO.jt);$('sg').textContent=PRO.max>81?Math.min(PRO.max-81,DN.length):PRO.max;$('sgl').textContent=PRO.max>81?'ülke gezildi':'il gezildi';
   $('phead').textContent=P.h;$('psub').textContent=P.s;$('pdate').textContent=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});$('pno').textContent=S.daily?'Günün yarışı':S.ch?'Meydan okuma':S.from?den(S.from)+' başladı':'Sayı '+S.score;
   $('why').textContent=t;$('best').textContent=S.ch?(S.score>CH.s?'Hedefi geçtin!':'Hedef '+CH.s):S.daily?'Bugün en iyi '+dayBest(k):nw?'Skor '+S.score:'Skor '+S.score+' · Rekor '+(best[k]||0);const cp1=cpOf(k),c2=$('again2');$('gain').textContent=gain+(cp1>cp0?' · Yeni başlangıç: '+cp1:'');const fr=!S.daily&&!S.ch;S.next=fr&&S.from?cp1:0;S.alt=fr&&!S.from?cp1:0;c2.hidden=!cp1||!fr;c2.textContent=S.from?'Sıfırdan':den(cp1);c2.setAttribute('aria-label',S.from?'Sıfırdan başla':den(cp1)+' başla');$('again').textContent=S.next?'Tekrar · '+S.next:'Tekrar';c2.parentNode.classList.toggle('two',!c2.hidden);lifeUI();$('stamp').classList.toggle('on',nw);
@@ -1149,8 +1155,9 @@ function covers(){if($('c-tas').getBoundingClientRect().width<10)return;const r=
 const SITE='https://yaylacieyyup-web.github.io/tek-dokunus/',NAME={tas:'Taş',yol:'Yol',halka:'Halka'};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PRO=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('tek3d-pro')||'{}')||{}}catch(e){}return Object.assign({max:0,jt:0,st:0,sel:'mix',tut:{},day:{},ad:'',lb:{},lbq:{}},o)})();
-PRO.ef=Math.max(PRO.ef||0,...EFR.map(r=>r[0]).filter(n=>n<=Math.max(0,...Object.values(best).map(Number).filter(n=>n>0))));
-PRO.max=Math.min(TOT,Math.max(PRO.max,0,...Object.values(best).map(Number).filter(n=>n>0)));
+if(!PRO.mv){PRO.max=0;PRO.ef=0;PRO.mv=1}/* bir kez: Yol'dan gelen ilerlemeyi ayır */
+PRO.ef=Math.max(PRO.ef||0,...EFR.map(r=>r[0]).filter(n=>n<=Math.max(0,+best.tas||0,+best.halka||0)));
+PRO.max=Math.min(TOT,Math.max(PRO.max,0,+best.tas||0,+best.halka||0));
 function saveP(){try{localStorage.setItem('tek3d-pro',JSON.stringify(PRO))}catch(e){}}
 /* ============ CAN SİSTEMİ: enerji canı + devam canı + reklam ============ */
 const LMAX=5,LREG=20*60e3;
@@ -1197,11 +1204,11 @@ function readCH(){try{const q=new URLSearchParams(location.search),m=q.get('m');
   try{history.replaceState(null,'',location.pathname)}catch(e){}}catch(e){}}
 
 /* skor ilerledikçe: hedef ve il koleksiyonu */
-function prog(){const s=S.score;
-  {const o=PRO.ef||0,r=EFR.filter(r=>r[0]>o&&r[0]<=s).pop();if(r){PRO.ef=r[0];saveP();if(r[0]>EFR[0][0]){toast('Efsane rozet: <b>'+r[1]+'</b> · '+r[0]+' puan',2600);S.tq=performance.now()}}}
+function prog(){const s=S.score,tr=!G||TOUR(G.id);
+  if(tr){const o=PRO.ef||0,r=EFR.filter(r=>r[0]>o&&r[0]<=s).pop();if(r){PRO.ef=r[0];saveP();if(r[0]>EFR[0][0]){toast('Efsane rozet: <b>'+r[1]+'</b> · '+r[0]+' puan',2600);S.tq=performance.now()}}}
   if(!S.ch&&!S.daily&&G){const c=Math.floor(s/100)*50;if(c>cpOf(G.id)&&c>S.cpT){S.cpT=c;toast('Yeni başlangıç noktası: <b>'+c+'</b> · artık '+den(c)+' başlayabilirsin',2600);S.tq=performance.now();return}}
   if(S.ch&&!S.beat&&s>CH.s){S.beat=1;const t=$('tgt');t.classList.add('ok');t.textContent='Hedef geçildi';toast('Hedefi geçtin! '+(CH.n?esc(CH.n)+' ':'Arkadaşın ')+CH.s+' puanda kalmıştı',2400);SFX.tone(1319,.3,'triangle',.08,0,.2)}
-  if(s>PRO.max&&PRO.max<TOT){const o=PRO.max,n=Math.min(TOT,s);PRO.max=n;saveP();const b=BADGE.filter(b=>b[0]>o&&b[0]<=n).pop(),rg=DR.filter(r=>82+r.a>o&&82+r.a<=n).pop();
+  if(tr&&s>PRO.max&&PRO.max<TOT){const o=PRO.max,n=Math.min(TOT,s);PRO.max=n;saveP();const b=BADGE.filter(b=>b[0]>o&&b[0]<=n).pop(),rg=DR.filter(r=>82+r.a>o&&82+r.a<=n).pop();
     if(n===TOT){toast('<b>Dünya turu tamam!</b> Efsane baskı seni bekliyor',3000);S.tq=performance.now()}
     else if(b){toast('Rozet: <b>'+b[1]+'</b> · '+b[0]+' il açıldı',2400);S.tq=performance.now()}
     else if(n>81&&o<82+DN.findIndex(d=>d.no==='PS')&&n>=82+DN.findIndex(d=>d.no==='PS')){toast('🌹 <b>Filistin</b> · Filistin\'in yanındayız 🌹',2600);S.tq=performance.now()}
@@ -1215,8 +1222,8 @@ function record(k){const sc=S.score;PRO.tut[k]=1;PRO.jt+=S.j||0;S.tut=false;cons
   saveP();if(sc>0){lbAdd(k+'_all',sc);if(S.daily)lbAdd(k+'_'+today(),sc);lbSync().catch(()=>{})}
   let m=earn>0?'+'+earn+' ★':'';if(nb.length)m+=' · Yeni top: '+SKINS[nb[nb.length-1]].ad;return m}
 function homeUI(){for(const k in games){const sm=$('c-'+k).querySelector('small');
-    if(MODE==='day'){const b=dayBest(k);sm.textContent=b?'Bugün '+b+' · '+plate(b).name:'Bugünün parkuru hazır'}
-    else sm.textContent=best[k]?'Rekor '+best[k]+' · '+plate(best[k]).name:''}
+    if(MODE==='day'){const b=dayBest(k);sm.textContent=b?'Bugün '+b+(TOUR(k)?' · '+plate(b).name:''):'Bugünün parkuru hazır'}
+    else sm.textContent=best[k]?'Rekor '+best[k]+(TOUR(k)?' · '+plate(best[k]).name:''):''}
   $('b-il').querySelector('span').textContent=PRO.max>81?'81 il · '+(PRO.max-81)+' ülke':PRO.max+'/81';
   $('m-free').setAttribute('aria-pressed',MODE==='free');$('m-day').setAttribute('aria-pressed',MODE==='day');
   $('mhint').textContent=MODE==='day'?'Bugün herkes aynı parkurda':'Bir oyun seç'}
@@ -1314,7 +1321,7 @@ const ACC={
  async pull(){const a=await FB.auth();const r=await fetch(FB.url('tdus/'+a.u),{headers:{authorization:'Bearer '+a.id}});if(r.status===404)return;if(!r.ok)throw Error('OKU '+r.status);
   let d;try{d=JSON.parse((await r.json()).fields.d.stringValue)}catch(e){return}
   for(const k in d.best||{})best[k]=Math.max(best[k]||0,+d.best[k]||0);try{localStorage.setItem('tek3d-best',JSON.stringify(best))}catch(e){}
-  const c=d.pro||{};for(const k of['max','jt','st','ef'])PRO[k]=Math.max(+PRO[k]||0,+c[k]||0);
+  const c=d.pro||{};for(const k of['jt','st'])PRO[k]=Math.max(+PRO[k]||0,+c[k]||0);if(c.mv)for(const k of['max','ef'])PRO[k]=Math.max(+PRO[k]||0,+c[k]||0);PRO.max=Math.min(TOT,Math.max(PRO.max,+best.tas||0,+best.halka||0));
   PRO.day=Object.assign({},c.day||{},PRO.day||{});PRO.tut=Object.assign({},c.tut||{},PRO.tut||{});if(!PRO.ad&&c.ad)PRO.ad=c.ad;if(c.sel&&PRO.sel==='mix')PRO.sel=c.sel;saveP()},
  msg(e){const m=String(e&&e.message||e);if(/cancel|1001|iptal/i.test(m))return'';return({EMAIL_EXISTS:'Bu e-postayla zaten bir hesap var. "Giriş yap"ı dene.',INVALID_EMAIL:'E-posta adresi geçersiz görünüyor.',
   WEAK_PASSWORD:'Şifre en az 6 karakter olmalı.',MISSING_PASSWORD:'Şifreyi yaz.',INVALID_LOGIN_CREDENTIALS:'E-posta ya da şifre yanlış.',EMAIL_NOT_FOUND:'Bu e-postayla bir hesap yok.',
@@ -1362,13 +1369,13 @@ function lbSheet(){sheet('Sıralama','<label class="nick"><span>Takma adın</spa
   segs();load()}
 
 /* meydan okuma */
-function chSheet(){if(!CH.on)return;const k=CH.m,P=paper(CH.s);
+function chSheet(){if(!CH.on)return;const k=CH.m,P=paperK(k,CH.s);
   sheet('Meydan okuma','<div class="chb"><p>'+(CH.n?'<b>'+esc(CH.n)+'</b>':'Arkadaşın')+', <b>'+NAME[k]+'</b> oyununda</p><div class="big">'+CH.s+'</div><p>'+(P.at?'puan yaptı, '+esc(P.at)+' kaldı.':'puan yaptı.')+'</p><p>Aynı parkur seni bekliyor. Geçebilir misin?</p><button class="shbtn" id="chGo">Kabul et, başla</button></div>');
   $('chGo').addEventListener('click',()=>{$('sheet').hidden=true;$('shB').innerHTML='';SFX.init();SFX.tone(520,.08,'sine',.08);gate(()=>pick(k))})}
 
 /* paylaş: gazete kartı + bağlantı */
 function wrap(x,t,X,Y,w,lh){const ws=String(t).split(' ');let line='';for(const wd of ws){const tt=line?line+' '+wd:wd;if(x.measureText(tt).width>w&&line){x.fillText(line,X,Y);Y+=lh;line=wd}else line=tt}if(line){x.fillText(line,X,Y);Y+=lh}return Y}
-async function card(k){const sc=S.score,P=paper(sc),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+async function card(k){const sc=S.score,P=paperK(k,sc),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   try{await Promise.race([Promise.all(["400 80px Anton","400 60px 'DM Serif Display'","italic 400 40px 'DM Serif Display'","600 30px Rubik","700 60px Fredoka"].map(f=>document.fonts.load(f,'AaÇĞİÖŞÜçğıöşü·'))),new Promise(r=>setTimeout(r,1500))])}catch(e){}
   const bg=P.gul?'#ffd9df':{tas:'#cdeaf2',yol:'#ffe0d0',halka:'#e8defd'}[k],g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ffffff');g.addColorStop(1,bg);x.fillStyle=g;x.fillRect(0,0,W,H);
   const rb=(X,Y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)};
@@ -1400,7 +1407,7 @@ async function card(k){const sc=S.score,P=paper(sc),W=1080,H=1350,c=document.cre
   x.font='500 30px Rubik,sans-serif';x.globalAlpha=.6;x.fillText('yaylacieyyup-web.github.io/tek-dokunus',W/2,H-70);x.globalAlpha=1;
   return new Promise(r=>c.toBlob(r,'image/png'))}
 let shBusy=false;
-async function share(){if(!G||shBusy)return;shBusy=true;try{const k=G.id,sc=S.score,P=paper(sc),url=SITE+'?m='+k+'&s='+sc+'&g='+S.seed+(PRO.ad?'&n='+encodeURIComponent(PRO.ad):'');
+async function share(){if(!G||shBusy)return;shBusy=true;try{const k=G.id,sc=S.score,P=paperK(k,sc),url=SITE+'?m='+k+'&s='+sc+'&g='+S.seed+(PRO.ad?'&n='+encodeURIComponent(PRO.ad):'');
   const txt='44 · '+NAME[k]+': '+sc+' puan'+(P.at?', '+P.at+' kaldım':'')+'. Aynı parkurda beni geçebilir misin?';
   SFX.tone(660,.08,'sine',.08);let file=null;try{const b=await card(k);if(b)file=new File([b],'tek-dokunus-'+k+'-'+sc+'.png',{type:'image/png'})}catch(e){}
   try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt+'\n'+url});return}
