@@ -104,7 +104,13 @@ async function apple() {
   const r = await SocialLogin.login({ provider: 'apple', options: { scopes: ['email', 'name'], nonce: await sha256hex(raw) } });
   const res = (r && r.result) || {};
   if (!res.idToken) throw new Error('APPLE_NO_TOKEN');
-  return { idToken: res.idToken, nonce: raw, email: (res.profile && res.profile.email) || '' };
+  let n = raw;
+  try {
+    const b = res.idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const c = JSON.parse(atob(b + '==='.slice((b.length + 3) % 4)));
+    if (!c.nonce) n = '';
+  } catch (e) {}
+  return { idToken: res.idToken, nonce: n, email: (res.profile && res.profile.email) || '' };
 }
 
 // iPhone'un sessiz düğmesi açıkken de oyun sesi ve müzik çalsın:

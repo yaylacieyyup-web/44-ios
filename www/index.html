@@ -1301,13 +1301,16 @@ const ACC={
   this.set(j,em);await this.push().catch(()=>{})},
  async login(em,pw){const j=await this.call('signInWithPassword',{email:em,password:pw,returnSecureToken:true});
   for(const b in PRO.lb)PRO.lbq[b]=Math.max(PRO.lbq[b]||0,PRO.lb[b]);PRO.lb={};this.set(j,em);await this.pull();await this.push()},
- async apple(){const r=await NativeAd.apple();let a=null;try{a=await FB.auth()}catch(e){}
-  const body=t=>Object.assign({postBody:'id_token='+encodeURIComponent(r.idToken)+'&providerId=apple.com&nonce='+encodeURIComponent(r.nonce),requestUri:'http://localhost',returnSecureToken:true,returnIdpCredential:true},t?{idToken:t}:{});
-  let j=null;if(a&&!a.em){try{j=await this.call('signInWithIdp',body(a.id));if(j.errorMessage)j=null}catch(e){if(!/ALREADY|EXISTS|NEED_CONFIRMATION/.test(e.message))throw e}}
+ async apple(){let r=await NativeAd.apple();let a=null;try{a=await FB.auth()}catch(e){}
+  const body=(t,p)=>Object.assign({requestUri:'http://localhost',returnSecureToken:true,returnIdpCredential:true},p?{pendingToken:p}:{postBody:'id_token='+encodeURIComponent(r.idToken)+'&providerId=apple.com'+(r.nonce?'&nonce='+encodeURIComponent(r.nonce):'')},t?{idToken:t}:{});
+  let j=null,pend='',used=false;
+  if(a&&!a.em){used=true;try{j=await this.call('signInWithIdp',body(a.id))}catch(e){if(!/ALREADY|EXISTS|NEED_CONFIRMATION|IN_USE/.test(e.message))throw e;j=null}
+   if(j&&(j.errorMessage||!j.idToken)){pend=j.pendingToken||'';j=null}}
   const em=(j&&j.email)||r.email||'Apple hesabı';
   if(j){this.set(j,em);FB.a.pv='apple';await this.push().catch(()=>{});return false}
-  j=await this.call('signInWithIdp',body());if(j.errorMessage)throw Error(j.errorMessage);
-  for(const b in PRO.lb)PRO.lbq[b]=Math.max(PRO.lbq[b]||0,PRO.lb[b]);PRO.lb={};this.set(j,j.email||em);FB.a.pv='apple';
+  j=null;if(pend){try{j=await this.call('signInWithIdp',body(null,pend));if(j.errorMessage||!j.idToken)j=null}catch(e){j=null}}
+  if(!j){if(used)r=await NativeAd.apple();j=await this.call('signInWithIdp',body());if(j.errorMessage)throw Error(j.errorMessage)}
+  for(const b in PRO.lb)PRO.lbq[b]=Math.max(PRO.lbq[b]||0,PRO.lb[b]);PRO.lb={};this.set(j,j.email||r.email||em);FB.a.pv='apple';
   try{localStorage.setItem('tek3d-fb',JSON.stringify(FB.a))}catch(e){}await this.pull();await this.push();return true},
  reset(em){return this.call('sendOobCode',{requestType:'PASSWORD_RESET',email:em})},
  out(){FB.a=null;try{localStorage.removeItem('tek3d-fb')}catch(e){}},
