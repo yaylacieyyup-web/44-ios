@@ -1,0 +1,81 @@
+import glob, hashlib, json, os, requests
+
+
+def run(g):
+    api = g['api']; ROOT = g['ROOT']
+    M = json.load(open(os.path.join(ROOT, 'magaza', 'tr.json')))
+    a = g['app'](); aid = a['id']
+    rel = lambda t, i: {'data': {'type': t, 'id': i}}
+    # 1) içerik hakları: üçüncü taraf içerik yok
+    api('PATCH', f'/v1/apps/{aid}', {'data': {'type': 'apps', 'id': aid, 'attributes': {'contentRightsDeclaration': 'DOES_NOT_USE_THIRD_PARTY_CONTENT'}}}, soft=True); print('OK haklar')
+    # 2) uygulama bilgisi: alt başlık, gizlilik, kategori
+    info = [i for i in api('GET', f'/v1/apps/{aid}/appInfos')['data'] if i['attributes']['state'] != 'READY_FOR_DISTRIBUTION'][0]; iid = info['id']
+    for l in api('GET', f'/v1/appInfos/{iid}/appInfoLocalizations')['data']:
+        if l['attributes']['locale'] == 'tr':
+            api('PATCH', f'/v1/appInfoLocalizations/{l["id"]}', {'data': {'type': 'appInfoLocalizations', 'id': l['id'], 'attributes': {'subtitle': M['subtitle'], 'privacyPolicyUrl': M['privacyPolicyUrl']}}}); print('OK altbaslik+gizlilik')
+    api('PATCH', f'/v1/appInfos/{iid}', {'data': {'type': 'appInfos', 'id': iid, 'relationships': {'primaryCategory': rel('appCategories', 'GAMES'), 'primarySubcategoryOne': rel('appCategories', 'GAMES_CASUAL'), 'primarySubcategoryTwo': rel('appCategories', 'GAMES_ARCADE')}}}, soft=True); print('OK kategori')
+    # 3) yaş derecesi: her soru için önce NONE, olmazsa false; reklam: var
+    ar = api('GET', f'/v1/appInfos/{iid}/ageRatingDeclaration')['data']; arid = ar['id']
+    skip = {'ageRatingOverride', 'ageRatingOverrideV2', 'kidsAgeBand', 'koreaAgeRatingOverride', 'developerAgeRatingInfoUrl'}
+    for k, v in ar['attributes'].items():
+        if k in skip or v is not None:
+            continue
+        for t in ([True] if k == 'advertising' else ['NONE', False]):
+            r = api('PATCH', f'/v1/ageRatingDeclarations/{arid}', {'data': {'type': 'ageRatingDeclarations', 'id': arid, 'attributes': {k: t}}}, soft=True)
+            if r is not None:
+                print('OK yas', k, t); break
+        else:
+            print('?? yas', k)
+    # 4) sürüm: metinler, telif, build
+    ver = [v for v in api('GET', f'/v1/apps/{aid}/appStoreVersions')['data'] if v['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')][0]; vid = ver['id']
+    api('PATCH', f'/v1/appStoreVersions/{vid}', {'data': {'type': 'appStoreVersions', 'id': vid, 'attributes': {'copyright': M['copyright']}}}); print('OK telif')
+    loc = [l for l in api('GET', f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations')['data'] if l['attributes']['locale'] == 'tr'][0]; lid = loc['id']
+    api('PATCH', f'/v1/appStoreVersionLocalizations/{lid}', {'data': {'type': 'appStoreVersionLocalizations', 'id': lid, 'attributes': {k: M[k] for k in ('description', 'keywords', 'promotionalText', 'supportUrl', 'marketingUrl')}}}); print('OK metinler')
+    bs = api('GET', f'/v1/builds?filter[app]={aid}&filter[processingState]=VALID&sort=-uploadedDate&limit=1')['data']
+    if bs:
+        api('PATCH', f'/v1/appStoreVersions/{vid}/relationships/build', {'data': {'type': 'builds', 'id': bs[0]['id']}}); print('OK build', bs[0]['attributes']['version'])
+    # 5) inceleme notu (iletişim bilgisini kullanıcı girer)
+    note = ('44 tek dokunuşla oynanan bir oyundur; giriş yapmadan tüm özellikler denenebilir, demo hesabı gerekmez. '
+            'Ayarlar > Hesap bölümünde isteğe bağlı Apple ile giriş ve Hesabımı sil seçenekleri bulunur. '
+            'Ödüllü reklamlar yalnızca oyuncu isterse gösterilir (can/devam). / '
+            '44 is a one-tap game; everything works without signing in, so no demo account is needed. '
+            'Optional Sign in with Apple and account deletion are in Settings > Account. '
+            'Rewarded ads are shown only when the player chooses (extra life/continue).')
+    rd = api('GET', f'/v1/appStoreVersions/{vid}/appStoreReviewDetail', soft=True)
+    if rd and rd.get('data'):
+        api('PATCH', f'/v1/appStoreReviewDetails/{rd["data"]["id"]}', {'data': {'type': 'appStoreReviewDetails', 'id': rd['data']['id'], 'attributes': {'notes': note, 'demoAccountRequired': False}}})
+    else:
+        api('POST', '/v1/appStoreReviewDetails', {'data': {'type': 'appStoreReviewDetails', 'attributes': {'notes': note, 'demoAccountRequired': False}, 'relationships': {'appStoreVersion': rel('appStoreVersions', vid)}}})
+    print('OK inceleme notu')
+    # 6) ekran görüntüleri (6.9")
+    sets = api('GET', f'/v1/appStoreVersionLocalizations/{lid}/appScreenshotSets')['data']
+    st = [s for s in sets if s['attributes']['screenshotDisplayType'] == 'APP_IPHONE_67']
+    if st:
+        sid = st[0]['id']
+    else:
+        sid = api('POST', '/v1/appScreenshotSets', {'data': {'type': 'appScreenshotSets', 'attributes': {'screenshotDisplayType': 'APP_IPHONE_67'}, 'relationships': {'appStoreVersionLocalization': rel('appStoreVersionLocalizations', lid)}}})['data']['id']
+    for old in api('GET', f'/v1/appScreenshotSets/{sid}/appScreenshots')['data']:
+        api('DELETE', f'/v1/appScreenshots/{old["id"]}')
+    for f in sorted(glob.glob(os.path.join(ROOT, 'magaza', 'ekran-*.png'))):
+        b = open(f, 'rb').read()
+        r = api('POST', '/v1/appScreenshots', {'data': {'type': 'appScreenshots', 'attributes': {'fileName': os.path.basename(f), 'fileSize': len(b)}, 'relationships': {'appScreenshotSet': rel('appScreenshotSets', sid)}}})['data']
+        for op in r['attributes']['uploadOperations']:
+            h = {x['name']: x['value'] for x in op['requestHeaders']}
+            u = requests.request(op['method'], op['url'], headers=h, data=b[op['offset']:op['offset'] + op['length']]); u.raise_for_status()
+        api('PATCH', f'/v1/appScreenshots/{r["id"]}', {'data': {'type': 'appScreenshots', 'id': r['id'], 'attributes': {'uploaded': True, 'sourceFileChecksum': hashlib.md5(b).hexdigest()}}})
+        print('OK ekran', os.path.basename(f))
+    # 7) fiyat: ücretsiz
+    pts = api('GET', f'/v1/apps/{aid}/appPricePoints?filter[territory]=USA&limit=200')['data']
+    free = [p for p in pts if float(p['attributes']['customerPrice']) == 0]
+    if free:
+        r = api('POST', '/v1/appPriceSchedules', {'data': {'type': 'appPriceSchedules', 'relationships': {'app': rel('apps', aid), 'baseTerritory': rel('territories', 'USA'), 'manualPrices': {'data': [{'type': 'appPrices', 'id': '${p0}'}]}}},
+                                                  'included': [{'type': 'appPrices', 'id': '${p0}', 'attributes': {'startDate': None}, 'relationships': {'appPricePoint': rel('appPricePoints', free[0]['id'])}}]}, soft=True)
+        print('OK fiyat ucretsiz' if r is not None else '?? fiyat')
+    # 8) satış ülkeleri: hepsi
+    ter = []; nxt = '/v1/territories?limit=200'
+    while nxt:
+        j = api('GET', nxt); ter += [t['id'] for t in j['data']]; nxt = j.get('links', {}).get('next')
+    inc = [{'type': 'territoryAvailabilities', 'id': '${t%d}' % i, 'attributes': {'available': True, 'releaseDate': None, 'preOrderEnabled': False}, 'relationships': {'territory': rel('territories', t)}} for i, t in enumerate(ter)]
+    r = api('POST', '/v2/appAvailabilities', {'data': {'type': 'appAvailabilities', 'attributes': {'availableInNewTerritories': True}, 'relationships': {'app': rel('apps', aid), 'territoryAvailabilities': {'data': [{'type': 'territoryAvailabilities', 'id': x['id']} for x in inc]}}}, 'included': inc}, soft=True)
+    print('OK ulkeler', len(ter) if r is not None else '??')
+    print('BITTI')
