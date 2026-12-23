@@ -1,0 +1,21 @@
+name: App Store sayfası
+on:
+  workflow_dispatch:
+    inputs:
+      islem:
+        description: 'oku ya da yaz'
+        default: 'oku'
+jobs:
+  magaza:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/k.p8"
+          cd scripts && KEY_PATH="$RUNNER_TEMP/k.p8" python3 magaza.py "${{ inputs.islem }}"; c=$?
+          rm -f "$RUNNER_TEMP/k.p8"; exit $c
