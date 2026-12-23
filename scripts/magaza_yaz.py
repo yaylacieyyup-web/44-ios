@@ -100,3 +100,20 @@ def duzelt(g):
     kategori(api, iid); yas(api, iid)
     i = api('GET', f'/v1/appInfos/{iid}')['data']['attributes']; print('YAS', i.get('appStoreAgeRating'))
     print('BITTI')
+
+
+def cin(g):
+    api = g['api']; aid = g['app']()['id']
+    av = api('GET', f'/v1/apps/{aid}/appAvailabilityV2')['data']['id']
+    nxt = f'/v2/appAvailabilities/{av}/territoryAvailabilities?include=territory&limit=200'
+    hit = None
+    while nxt:
+        j = api('GET', nxt)
+        for t in j['data']:
+            if t['relationships']['territory']['data']['id'] == 'CHN':
+                hit = t
+        nxt = j.get('links', {}).get('next')
+    if not hit:
+        print('?? CHN bulunamadi'); return
+    api('PATCH', f'/v1/territoryAvailabilities/{hit["id"]}', {'data': {'type': 'territoryAvailabilities', 'id': hit['id'], 'attributes': {'available': False}}})
+    print('OK Cin kaldirildi'); print('BITTI')
