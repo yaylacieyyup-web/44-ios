@@ -13,19 +13,9 @@ def run(g):
     for l in api('GET', f'/v1/appInfos/{iid}/appInfoLocalizations')['data']:
         if l['attributes']['locale'] == 'tr':
             api('PATCH', f'/v1/appInfoLocalizations/{l["id"]}', {'data': {'type': 'appInfoLocalizations', 'id': l['id'], 'attributes': {'subtitle': M['subtitle'], 'privacyPolicyUrl': M['privacyPolicyUrl']}}}); print('OK altbaslik+gizlilik')
-    api('PATCH', f'/v1/appInfos/{iid}', {'data': {'type': 'appInfos', 'id': iid, 'relationships': {'primaryCategory': rel('appCategories', 'GAMES'), 'primarySubcategoryOne': rel('appCategories', 'GAMES_CASUAL'), 'primarySubcategoryTwo': rel('appCategories', 'GAMES_ARCADE')}}}, soft=True); print('OK kategori')
-    # 3) yaş derecesi: her soru için önce NONE, olmazsa false; reklam: var
-    ar = api('GET', f'/v1/appInfos/{iid}/ageRatingDeclaration')['data']; arid = ar['id']
-    skip = {'ageRatingOverride', 'ageRatingOverrideV2', 'kidsAgeBand', 'koreaAgeRatingOverride', 'developerAgeRatingInfoUrl'}
-    for k, v in ar['attributes'].items():
-        if k in skip or v is not None:
-            continue
-        for t in ([True] if k == 'advertising' else ['NONE', False]):
-            r = api('PATCH', f'/v1/ageRatingDeclarations/{arid}', {'data': {'type': 'ageRatingDeclarations', 'id': arid, 'attributes': {k: t}}}, soft=True)
-            if r is not None:
-                print('OK yas', k, t); break
-        else:
-            print('?? yas', k)
+    kategori(api, iid)
+    # 3) yaş derecesi: tek istekte bütün sorular
+    yas(api, iid)
     # 4) sürüm: metinler, telif, build
     ver = [v for v in api('GET', f'/v1/apps/{aid}/appStoreVersions')['data'] if v['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')][0]; vid = ver['id']
     api('PATCH', f'/v1/appStoreVersions/{vid}', {'data': {'type': 'appStoreVersions', 'id': vid, 'attributes': {'copyright': M['copyright']}}}); print('OK telif')
@@ -78,4 +68,35 @@ def run(g):
     inc = [{'type': 'territoryAvailabilities', 'id': '${t%d}' % i, 'attributes': {'available': True, 'releaseDate': None, 'preOrderEnabled': False}, 'relationships': {'territory': rel('territories', t)}} for i, t in enumerate(ter)]
     r = api('POST', '/v2/appAvailabilities', {'data': {'type': 'appAvailabilities', 'attributes': {'availableInNewTerritories': True}, 'relationships': {'app': rel('apps', aid), 'territoryAvailabilities': {'data': [{'type': 'territoryAvailabilities', 'id': x['id']} for x in inc]}}}, 'included': inc}, soft=True)
     print('OK ulkeler', len(ter) if r is not None else '??')
+    print('BITTI')
+
+
+STR = ['alcoholTobaccoOrDrugUseOrReferences', 'contests', 'gamblingSimulated', 'gunsOrOtherWeapons', 'medicalOrTreatmentInformation',
+       'profanityOrCrudeHumor', 'sexualContentGraphicAndNudity', 'sexualContentOrNudity', 'horrorOrFearThemes', 'matureOrSuggestiveThemes',
+       'violenceCartoonOrFantasy', 'violenceRealisticProlongedGraphicOrSadistic', 'violenceRealistic']
+BOOL = ['datingAndRelationships', 'gambling', 'healthOrWellnessTopics', 'lootBox', 'messagingAndChat', 'parentalControls', 'ageAssurance',
+        'sharedLocation', 'socialMedia', 'socialMediaAgeRestricted', 'unrestrictedWebAccess', 'userGeneratedContent']
+
+
+def kategori(api, iid):
+    rel = lambda t, i: {'data': {'type': t, 'id': i}}
+    r = api('PATCH', f'/v1/appInfos/{iid}', {'data': {'type': 'appInfos', 'id': iid, 'relationships': {'primaryCategory': rel('appCategories', 'GAMES'), 'primarySubcategoryOne': rel('appCategories', 'GAMES_CASUAL'), 'primarySubcategoryTwo': rel('appCategories', 'GAMES_ACTION')}}}, soft=True)
+    print('OK kategori' if r is not None else '?? kategori')
+
+
+def yas(api, iid):
+    arid = api('GET', f'/v1/appInfos/{iid}/ageRatingDeclaration')['data']['id']
+    at = {k: 'NONE' for k in STR}; at.update({k: False for k in BOOL}); at['advertising'] = True
+    r = api('PATCH', f'/v1/ageRatingDeclarations/{arid}', {'data': {'type': 'ageRatingDeclarations', 'id': arid, 'attributes': at}}, soft=True)
+    if r is None:
+        at.pop('socialMediaAgeRestricted')
+        r = api('PATCH', f'/v1/ageRatingDeclarations/{arid}', {'data': {'type': 'ageRatingDeclarations', 'id': arid, 'attributes': at}}, soft=True)
+    print('OK yas derecesi' if r is not None else '?? yas derecesi')
+
+
+def duzelt(g):
+    api = g['api']; aid = g['app']()['id']
+    iid = [i for i in api('GET', f'/v1/apps/{aid}/appInfos')['data'] if i['attributes']['state'] != 'READY_FOR_DISTRIBUTION'][0]['id']
+    kategori(api, iid); yas(api, iid)
+    i = api('GET', f'/v1/appInfos/{iid}')['data']['attributes']; print('YAS', i.get('appStoreAgeRating'))
     print('BITTI')

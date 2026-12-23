@@ -40,3 +40,5 @@ cmd=sys.argv[1] if len(sys.argv)>1 else 'oku'
 if cmd=='oku':oku()
 elif cmd=='yaz':
     import magaza_yaz;magaza_yaz.run(globals())
+elif cmd=='duzelt':
+    import magaza_yaz;magaza_yaz.duzelt(globals())
