@@ -10,7 +10,7 @@ SRC = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(R, '..'
 W = os.path.join(R, 'www')
 cfg = json.load(open(os.path.join(R, 'ios-config.json')))
 shutil.rmtree(W, ignore_errors=True); os.makedirs(W)
-for d in ('gorsel', 'muzik', 'ses'):
+for d in ('gorsel', 'muzik', 'ses', 'radyo'):
     shutil.copytree(os.path.join(SRC, d), os.path.join(W, d))
 s = open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
 
