@@ -40,6 +40,8 @@ cmd=sys.argv[1] if len(sys.argv)>1 else 'oku'
 if cmd=='oku':oku()
 elif cmd=='yaz':
     import magaza_yaz;magaza_yaz.run(globals())
+elif cmd=='notlar':
+    import magaza_yaz;magaza_yaz.notlar(globals())
 elif cmd=='cin':
     import magaza_yaz;magaza_yaz.cin(globals())
 elif cmd=='duzelt':

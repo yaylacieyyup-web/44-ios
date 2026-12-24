@@ -1,0 +1,25 @@
+1. SCREEN RECORDING
+Video: {VIDEO}
+Recorded on a physical iPhone running the latest iOS. It starts with launching the app and shows the first-run guide, the three games, the radio, the leaderboard nickname, the optional account creation (Sign in with Apple / email) and account deletion (Settings > Account > "Hesabımı sil" = "Delete my account").
+
+2. PURPOSE AND AUDIENCE
+44 is a casual one-tap arcade game for a general audience (rated 4+). It contains three short reflex games: Taş (hold and release to jump from stone to stone), Yol (tap to change direction on a zigzag road) and Halka (tap to bounce the ball through rings). As the score grows, the player "travels" through Turkey's 81 provinces, unlocks new balls with earned stars and can listen to the built-in "44 Radio" with original instrumental music. It offers quick, relaxing entertainment with no purchases.
+
+3. HOW TO USE
+No login or demo account is required; every feature works without an account. Launch the app, tap the screen, then choose a game. Players have 5 lives that refill every 20 minutes; an optional rewarded ad can give an extra life or a continue. The trophy icon opens the leaderboard, where the player can set a nickname (or pick a random one with the dice button). The gear icon opens Settings: sound, music volume, the guide, and an optional account (Sign in with Apple or email/password) used only for cloud save. "Hesabımı sil" (Delete my account) permanently deletes the account, its cloud save and its leaderboard entries. The interface is in Turkish.
+User-generated content: the only user-entered content is an optional leaderboard nickname (max 16 characters). Nicknames are filtered for offensive words; there is no chat, messaging or free-text content.
+
+4. EXTERNAL SERVICES
+- Google Firebase Authentication (anonymous, email/password, Sign in with Apple) and Cloud Firestore (leaderboard and optional cloud save)
+- Google AdMob (optional rewarded ads only)
+- Sign in with Apple
+The app does not use any AI services at runtime. The music and some artwork were created by the developer with generative tools under a commercial license; the app contains no third-party copyrighted material.
+
+5. REGIONAL DIFFERENCES
+The app works the same in all regions where it is available. It is not distributed in China mainland.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+Not applicable. The app is not in a regulated industry and contains no protected third-party material.
+
+7. IN-APP PURCHASE
+The app has no In-App Purchases. It is completely free; the only monetization is optional rewarded ads.

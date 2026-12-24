@@ -5,6 +5,9 @@ on:
       islem:
         description: 'oku ya da yaz'
         default: 'oku'
+      video:
+        description: 'video linki'
+        default: ''
 jobs:
   magaza:
     runs-on: ubuntu-latest
@@ -14,6 +17,7 @@ jobs:
           KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          VIDEO: ${{ inputs.video }}
         run: |
           pip install -q pyjwt cryptography requests
           printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/k.p8"

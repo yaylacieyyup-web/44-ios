@@ -117,3 +117,12 @@ def cin(g):
         print('?? CHN bulunamadi'); return
     api('PATCH', f'/v1/territoryAvailabilities/{hit["id"]}', {'data': {'type': 'territoryAvailabilities', 'id': hit['id'], 'attributes': {'available': False}}})
     print('OK Cin kaldirildi'); print('BITTI')
+
+
+def notlar(g):
+    api = g['api']; ROOT = g['ROOT']; aid = g['app']()['id']
+    t = open(os.path.join(ROOT, 'magaza', 'inceleme.txt')).read().replace('{VIDEO}', os.environ.get('VIDEO', '').strip() or 'attached to the reply message').strip()
+    vid = [v for v in api('GET', f'/v1/apps/{aid}/appStoreVersions')['data'] if v['attributes']['versionString'] == '1.0'][0]['id']
+    rd = api('GET', f'/v1/appStoreVersions/{vid}/appStoreReviewDetail')['data']
+    api('PATCH', f'/v1/appStoreReviewDetails/{rd["id"]}', {'data': {'type': 'appStoreReviewDetails', 'id': rd['id'], 'attributes': {'notes': t[:4000]}}})
+    print('OK notlar', len(t)); print('BITTI')
