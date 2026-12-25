@@ -126,3 +126,24 @@ def notlar(g):
     rd = api('GET', f'/v1/appStoreVersions/{vid}/appStoreReviewDetail')['data']
     api('PATCH', f'/v1/appStoreReviewDetails/{rd["id"]}', {'data': {'type': 'appStoreReviewDetails', 'id': rd['id'], 'attributes': {'notes': t[:4000]}}})
     print('OK notlar', len(t)); print('BITTI')
+
+
+def yeniden(g):
+    api = g['api']; aid = g['app']()['id']
+    subs = api('GET', f'/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&limit=10')['data']
+    for s in subs:
+        print('SUB', s['id'], s['attributes'].get('state'))
+    s = [x for x in subs if x['attributes'].get('state') == 'UNRESOLVED_ISSUES']
+    if not s:
+        print('?? cozulmemis basvuru yok'); return
+    sid = s[0]['id']
+    for it in api('GET', f'/v1/reviewSubmissions/{sid}/items')['data']:
+        print('ITEM', it['id'], it['attributes'])
+        if not it['attributes'].get('resolved'):
+            r = api('PATCH', f'/v1/reviewSubmissionItems/{it["id"]}', {'data': {'type': 'reviewSubmissionItems', 'id': it['id'], 'attributes': {'resolved': True}}}, soft=True)
+            print('OK cozuldu' if r is not None else '?? cozuldu isaretlenemedi')
+    r = api('PATCH', f'/v1/reviewSubmissions/{sid}', {'data': {'type': 'reviewSubmissions', 'id': sid, 'attributes': {'submitted': True}}}, soft=True)
+    print('OK yeniden gonderildi' if r is not None else '?? gonderilemedi')
+    for x in api('GET', f'/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&limit=3')['data']:
+        print('SON', x['attributes'].get('state'))
+    print('BITTI')
