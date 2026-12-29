@@ -152,10 +152,10 @@ def yeniden(g):
 def aday(g):
     api = g['api']; ROOT = g['ROOT']; aid = g['app']()['id']
     rd = lambda f: open(os.path.join(ROOT, 'magaza', f)).read().strip()
-    for n in (api('GET', f'/v1/nominations?filter[relatedApps]={aid}&limit=20', soft=True) or {}).get('data', []):
+    for n in (api('GET', f'/v1/nominations?filter[relatedApps]={aid}&filter[state]=DRAFT,SUBMITTED&limit=20', soft=True) or {}).get('data', []):
         print('VAR', n['id'], n['attributes'].get('name'), n['attributes'].get('state'))
     at = {'name': '44 - Launch', 'type': 'APP_LAUNCH', 'description': rd('aday.txt'), 'notes': rd('aday-not.txt'),
-          'publishStartDate': '2026-12-27T00:00:00Z', 'deviceFamilies': ['IPHONE'], 'locales': ['tr'],
+          'publishStartDate': (__import__('datetime').datetime.utcnow()+__import__('datetime').timedelta(days=2)).strftime('%Y-%m-%dT00:00:00Z'), 'deviceFamilies': ['IPHONE'], 'locales': ['tr'],
           'supplementalMaterialsUris': ['https://youtube.com/shorts/DeTSilQDkBc'],
           'hasInAppEvents': False, 'launchInSelectMarketsFirst': False, 'preOrderEnabled': False, 'submitted': False}
     rel = {'relatedApps': {'data': [{'type': 'apps', 'id': aid}]}}
