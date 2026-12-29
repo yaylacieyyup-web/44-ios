@@ -149,7 +149,7 @@ body.night #score,body.night #hint,body.night #pop{color:#f4efe4}body.night #pop
 @keyframes bump{40%{transform:scale(1.22)}}
 #tgt{font:600 13px Rubik,sans-serif;padding:5px 10px;border-radius:12px;background:rgba(255,255,255,.7);color:var(--ink);white-space:nowrap}#tgt:empty{display:none}
 #tgt.ok{background:#ffe08a}
-#b-yz{margin-left:8px;flex:none}#b-yz b{color:#e8a317;font-size:16px}#b-can{margin-left:6px;flex:none}#b-can b{color:#e0465a;font-size:15px}@media(max-width:480px){#mhint{display:none}#b-yz{margin-left:auto}}#b-can.low{background:#ffe3e6}
+#b-yz{margin-left:8px;flex:none}#b-yz b{color:#e8a317;font-size:16px}#b-can{margin-left:6px;flex:none;position:relative}#b-cant{position:absolute;left:0;right:0;bottom:-15px;font:600 10px Rubik,sans-serif;font-style:normal;color:#8a8399;text-align:center}#b-cant:empty{display:none}#b-can b{color:#e0465a;font-size:15px}@media(max-width:480px){#mhint{display:none}#b-yz{margin-left:auto}}#b-can.low{background:#ffe3e6}
 .hrt{display:flex;justify-content:center;gap:6px;font-size:30px;margin:4px 0 8px}.hrt i{font-style:normal;color:#e6dff0}.hrt i.on{color:#e0465a}
 .lvn{font-size:12px;opacity:.55;margin-top:12px!important}
 #lv{font-size:14px;margin-top:2px;color:#c23a4c;font-weight:600}#lv small{font-weight:400;opacity:.7;color:var(--ink)}#lv:empty{display:none}
@@ -191,7 +191,7 @@ body.night #score,body.night #hint,body.night #pop{color:#f4efe4}body.night #pop
 .seg{display:inline-flex;background:rgba(43,40,64,.07);border-radius:20px;padding:3px;gap:2px}
 .seg button{font:500 14px Rubik,sans-serif;border:0;background:none;color:var(--ink);padding:7px 14px;border-radius:17px;cursor:pointer;opacity:.65;white-space:nowrap}
 .seg button[aria-pressed=true]{background:#fff;opacity:1;box-shadow:0 1px 3px rgba(40,30,70,.15)}
-#home .sub{display:flex;align-items:center;gap:10px;margin:12px 4px 14px}
+#home .sub{display:flex;align-items:center;gap:8px;margin:12px 4px 14px;flex-wrap:nowrap}.sub .seg{flex:none}@media(max-width:400px){.sub{gap:5px}.sub .seg button{padding:6px 9px}.sub .pill{padding:0 8px}#b-can{margin-left:0}}@media(max-width:350px){.sub .seg button{padding:5px 7px;font-size:12px}.sub .pill{font-size:12px;padding:0 7px}}
 #home .sub p{margin:0 0 0 auto;font-size:13px;opacity:.55;text-align:end}
 .cover .art{animation:kb 18s ease-in-out infinite alternate}
 #c-yol .art{animation-delay:-6s}#c-halka .art{animation-delay:-12s}
@@ -242,7 +242,10 @@ body.night #score,body.night #hint,body.night #pop{color:#f4efe4}body.night #pop
 #lbL i{width:26px;font-style:normal;font-weight:700;opacity:.55}#lbL span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbL b{font-variant-numeric:tabular-nums}
 #lbM{font-size:13px;opacity:.6;margin:6px 2px 0;text-align:center}
 .chb{text-align:center;padding:6px 4px 4px}.chb .big{font:400 64px/1 Anton,Impact,sans-serif;margin:8px 0}.chb p{margin:6px 0;font-size:16px}
-.chb button,.sup{text-align:center}.sup-in{margin:0 0 14px;color:#55505f;line-height:1.45}
+.chb button,#supBar{display:flex;align-items:center;gap:8px;width:calc(100% - 8px);margin:4px 4px 12px;padding:9px 14px;border:1.5px solid #f5c66b;border-radius:16px;background:linear-gradient(90deg,#fff4d6,#ffe7b0);color:var(--ink);font:600 14px Rubik,sans-serif;cursor:pointer;text-align:left;box-shadow:0 4px 12px -6px rgba(200,130,0,.45)}
+#supBar[hidden]{display:none}#supBar b{font-size:17px}#supBar small{flex:1;min-width:0;font-weight:500;font-size:12px;color:#8a6a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#supBar i{font-style:normal;font-size:20px;color:#c98a10;line-height:1}
+#supBar.dp{background:#fff;border-color:#f0dca8}#supBar.dp small{color:#8a8399}
+.sup{text-align:center}.sup-in{margin:0 0 14px;color:#55505f;line-height:1.45}
 .sup-c{background:#fff7e6;border:1.5px solid #f5c66b;border-radius:18px;padding:14px 16px 16px;margin:0 0 12px}.sup-c+.sup-c{background:#f4f1fa;border-color:#ddd6ea}
 .sup-c h5{margin:0 0 8px;font:600 18px Rubik,sans-serif}.sup-c ul{list-style:none;margin:0;padding:0;line-height:1.7}.sup-c li:before{content:'✓ ';color:#e08a00;font-weight:700}
 .sup-c p{margin:0;line-height:1.45;color:#55505f}.sup-c small{display:block;margin-top:6px;color:#8a8399;font-size:12px}.sup-c .shbtn{margin-top:12px}
@@ -347,7 +350,8 @@ body.night #cue span{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 <section id="home">
   <div id="em" aria-label="M.E imzası">M.E</div>
   <div class="top"><h1><img class="lg44" src="gorsel/logo44.webp" alt="44" width="640" height="451"></h1><div class="hb"><button class="pill" id="b-il" aria-label="İl koleksiyonu"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>0/81</span></button><button class="pill ic" id="b-top" aria-label="Toplar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 9.5c5 2 12 2 17 0M5 17c4-2 10-2 14 0"/></svg></button><button class="pill ic" id="b-rad" aria-label="Radyo" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l9-4.5"/><circle cx="15.5" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/></svg></button><button class="pill ic" id="b-set" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="pill ic" id="b-ses" aria-label="Ses ve müzik" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="no" d="M17 9l5 6M22 9l-5 6"/></svg></button><button class="pill ic" id="b-lb" aria-label="Sıralama"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 14v4M8 20h8"/></svg></button></div></div>
-  <div class="sub"><div class="seg" role="group" aria-label="Oyun türü"><button id="m-free" aria-pressed="true">Serbest</button><button id="m-day" aria-pressed="false">Günün yarışı</button></div><p id="mhint">Bir oyun seç</p><button class="pill" id="b-yz" aria-label="Yıldızların"><b>★</b><span>0</span></button><button class="pill" id="b-can" aria-label="Canlar"><b>♥</b><span>5</span></button></div>
+  <div class="sub"><div class="seg" role="group" aria-label="Oyun türü"><button id="m-free" aria-pressed="true">Serbest</button><button id="m-day" aria-pressed="false">Günün yarışı</button></div><p id="mhint">Bir oyun seç</p><button class="pill" id="b-yz" aria-label="Yıldızların"><b>★</b><span>0</span></button><button class="pill" id="b-can" aria-label="Canlar"><b>♥</b><span>5</span><em id="b-cant"></em></button></div>
+  <button id="supBar" hidden><b>💛</b><span>44'e destek ol</span><small>Reklamsız ödül · Sınırsız can · Altın Kayısı</small><i>›</i></button>
   <div class="covers">
     <button class="cover" id="c-tas" style="--c:#cdeaf2"><img class="art" alt=""><div><b>Taş</b><span>Topu taştan taşa sektir</span><small></small></div></button>
     <button class="cover" id="c-yol" style="--c:#ffe0d0"><img class="art" alt=""><div><b>Yol</b><span>Yön değiştir, yoldan düşme</span><small></small></div></button>
@@ -1281,7 +1285,7 @@ function useLife(){if(PRO.dp)return;if(lives()>=LMAX)PRO.lt=Date.now();PRO.lf=Ma
 function addLife(){lives();PRO.lf=Math.min(LMAX,PRO.lf+1);if(PRO.lf>=LMAX)PRO.lt=Date.now();saveP();lifeUI()}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const hearts=n=>'<span class="hrt">'+Array.from({length:LMAX},(_,i)=>'<i class="'+(i<n?'on':'')+'">♥</i>').join('')+'</span>';
-function lifeUI(){const n=lives(),t=n<LMAX?mmss(PRO.lt+LREG-Date.now()):'',b=$('b-can');if(b){const s=b.querySelector('span'),v=PRO.dp?'∞':n+(t?' · '+t:'');if(s.textContent!==v)s.textContent=v;b.classList.toggle('low',n===0)}
+function lifeUI(){const n=lives(),t=n<LMAX?mmss(PRO.lt+LREG-Date.now()):'',b=$('b-can');if(b){const s=b.querySelector('span'),v=PRO.dp?'∞':''+n;if(s.textContent!==v)s.textContent=v;const ct=$('b-cant'),cv=PRO.dp?'':t;if(ct&&ct.textContent!==cv)ct.textContent=cv;b.classList.toggle('low',n===0)}
   const lt=$('lvT');if(lt)lt.textContent=t;const lv=$('lv');if(lv&&!$('ov').hidden)lv.innerHTML='♥ '+n+(t?' <small>· yeni can '+t+'</small>':'')}
 setInterval(lifeUI,1000);
 function gate(fn){if(lives()>0)fn();else noLife(fn)}
@@ -1352,9 +1356,11 @@ function supSheet(){if(!window.NativePay)return;const P=SUP.pr,pd=P[SUP.d]||'',p
     NativePay.owned(true).then(ids=>{if(ids.includes(SUP.d)){supGive();er('');toast('💛 Destekçi Paketi geri yüklendi',2200);supSheet()}else er('Geri yüklenecek bir satın alma bulunamadı.')})
      .catch(()=>er('Geri yükleme şu an yapılamadı.')).finally(()=>{SUP.busy=false})});
   if(!pd||!pc)supPrices().then(()=>{if(SUP.pr[SUP.d]&&$('spE')&&$('spD')&&!$('spD').textContent.includes('·'))supSheet()})}
-function supGive(){const was=PRO.dp;PRO.dp=1;saveP();lifeUI();if(!was&&ACC.em())ACC.push().catch(()=>{})}
+function supGive(){const was=PRO.dp;PRO.dp=1;saveP();lifeUI();supBar();if(!was&&ACC.em())ACC.push().catch(()=>{})}
 function supPrices(){return NativePay.prices().then(p=>{Object.assign(SUP.pr,p)}).catch(()=>{})}
-function supBoot(){if(!window.NativePay)return;supPrices();NativePay.owned(false).then(ids=>{if(ids.includes(SUP.d)&&!PRO.dp)supGive()}).catch(()=>{})}
+function supBar(){const e=$('supBar');if(!e)return;e.hidden=!window.NativePay;if(e.hidden)return;e.classList.toggle('dp',!!PRO.dp);
+  e.querySelector('span').textContent=PRO.dp?'Destekçisin, teşekkürler!':'44\'e destek ol';e.querySelector('small').textContent=PRO.dp?'Çay ısmarlamak istersen buradan':'Reklamsız ödül · Sınırsız can · Altın Kayısı'}
+function supBoot(){supBar();if(!window.NativePay)return;supPrices();NativePay.owned(false).then(ids=>{if(ids.includes(SUP.d)&&!PRO.dp)supGive()}).catch(()=>{})}
 
 /* oyun bitince: yıldız, günlük rekor, sıralama */
 const jtx=n=>n+' '+(G&&G.id==='yol'?'dönüş':'zıplama');
@@ -1362,7 +1368,8 @@ function record(k){const sc=S.score;PRO.tut[k]=1;PRO.jt+=S.j||0;S.tut=false;cons
   if(S.daily){const d=today();if(PRO.day.d!==d)PRO.day={d};if(sc>(PRO.day[k]||0))PRO.day[k]=sc}
   saveP();if(sc>0){lbAdd(k+'_all',sc);if(S.daily)lbAdd(k+'_'+today(),sc);lbSync().catch(()=>{})}
   let m=earn>0?'+'+earn+' ★':'';if(nb.length)m+=' · Yeni top: '+SKINS[nb[nb.length-1]].ad;return m}
-function homeUI(){$('b-yz').querySelector('span').textContent=(PRO.st||0).toLocaleString('tr');for(const k in games){const sm=$('c-'+k).querySelector('small');
+function kisa(n){return n<1e4?n.toLocaleString('tr'):n<1e6?(Math.floor(n/100)/10).toLocaleString('tr')+'B':(Math.floor(n/1e5)/10).toLocaleString('tr')+'M'}
+function homeUI(){supBar();$('b-yz').querySelector('span').textContent=kisa(PRO.st||0);for(const k in games){const sm=$('c-'+k).querySelector('small');
     if(MODE==='day'){const b=dayBest(k);sm.textContent=b?'Bugün '+b+(TOUR(k)?' · '+plate(b).name:''):'Bugünün parkuru hazır'}
     else sm.textContent=best[k]?'Rekor '+best[k]+(TOUR(k)?' · '+plate(best[k]).name:''):''}
   $('b-il').querySelector('span').textContent=PRO.max>81?'81 il · '+(PRO.max-81)+' ülke':PRO.max+'/81';
@@ -1599,6 +1606,7 @@ $('m-day').addEventListener('click',()=>{MODE='day';SFX.init();homeUI();if(!PRO.
 $('b-il').addEventListener('click',()=>{SFX.init();ilSheet()});$('b-can').addEventListener('click',()=>{SFX.init();noLife(null)});
 $('b-top').addEventListener('click',()=>{SFX.init();topSheet()});$('b-yz').addEventListener('click',()=>{SFX.init();topSheet()});
 $('b-set').addEventListener('click',()=>{SFX.init();setSheet()});
+$('supBar').addEventListener('click',()=>{SFX.init();supSheet()});
 $('b-lb').addEventListener('click',()=>{SFX.init();lbP=MODE==='day'?'day':'all';lbSheet()});
 $('share').addEventListener('click',e=>{e.stopPropagation();share()});
 addEventListener('online',()=>lbSync().catch(()=>{}));
