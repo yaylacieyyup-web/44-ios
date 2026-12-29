@@ -479,8 +479,8 @@ try{const o=JSON.parse(localStorage.getItem('tek3d-ayar')||'{}');if(o.on===false
 /* ---- 44 Radyo ---- */
 const RAD={on:false,g:'sakin',i:0,gn:null,src:null,tok:0,fail:0,lb:null,lk:'',BASE:.5,
  G:[['sakin','Sakin','☕'],['dertli','Dertli','🌧️'],['hareketli','Hareketli','🥁'],['arabesk','Arabesk','🎻']],
- N:{sakin:['Çay Demlenirken','Plak Başında','Pazar Sabahı','Bulut Gibi'],dertli:['Gurbet Akşamı','Eski Mektup','Yağmurlu Pencere','Son Vapur'],
-  hareketli:['Saz ve Funk','Düğün Dernek','Anadolu Groove','Işıklı Cadde'],arabesk:['Kader Yolu','Yalnız Keman','Eski Plak','Dönmeyen Yıllar']},
+ N:{sakin:['Çay Demlenirken','Plak Başında','Pazar Sabahı','Bulut Gibi','Çay Bahçesi'],dertli:['Gurbet Akşamı','Eski Mektup','Yağmurlu Pencere','Son Vapur','Uzak Memleket'],
+  hareketli:['Saz ve Funk','Düğün Dernek','Anadolu Groove','Işıklı Cadde','Çılgın Dans'],arabesk:['Kader Yolu','Yalnız Keman','Eski Plak','Dönmeyen Yıllar','Kara Sevda']},
  node(){const c=SFX.ctx;if(!c)return null;if(!this.gn){this.gn=c.createGain();this.gn.gain.value=0;this.gn.connect(c.destination)}return this.gn},
  sync(){if(this.gn&&SFX.ctx)this.gn.gain.setTargetAtTime(MUS.on&&this.on?this.BASE*AY.mv:0,SFX.ctx.currentTime,.25)},
  load(g,i){const k=g+i;if(this.lk===k&&this.lb)return this.lb;this.lk=k;
