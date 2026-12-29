@@ -147,3 +147,22 @@ def yeniden(g):
     for x in api('GET', f'/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&limit=3')['data']:
         print('SON', x['attributes'].get('state'))
     print('BITTI')
+
+
+def aday(g):
+    api = g['api']; ROOT = g['ROOT']; aid = g['app']()['id']
+    rd = lambda f: open(os.path.join(ROOT, 'magaza', f)).read().strip()
+    for n in (api('GET', f'/v1/nominations?filter[relatedApps]={aid}&limit=20', soft=True) or {}).get('data', []):
+        print('VAR', n['id'], n['attributes'].get('name'), n['attributes'].get('state'))
+    at = {'name': '44 - Launch', 'type': 'APP_LAUNCH', 'description': rd('aday.txt'), 'notes': rd('aday-not.txt'),
+          'publishStartDate': '2026-12-27T00:00:00Z', 'deviceFamilies': ['IPHONE'], 'locales': ['tr'],
+          'supplementalMaterialsUris': ['https://youtube.com/shorts/DeTSilQDkBc'],
+          'hasInAppEvents': False, 'launchInSelectMarketsFirst': False, 'preOrderEnabled': False, 'submitted': False}
+    rel = {'relatedApps': {'data': [{'type': 'apps', 'id': aid}]}}
+    r = api('POST', '/v1/nominations', {'data': {'type': 'nominations', 'attributes': at, 'relationships': rel}}, soft=True)
+    if r is None:
+        print('?? taslak olusturulamadi'); return
+    nid = r['data']['id']; print('OK taslak', nid)
+    r = api('PATCH', f'/v1/nominations/{nid}', {'data': {'type': 'nominations', 'id': nid, 'attributes': {'submitted': True}}}, soft=True)
+    print('OK gonderildi' if r is not None else '?? gonderilemedi (taslak duruyor)')
+    print('BITTI')
