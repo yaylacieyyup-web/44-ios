@@ -859,7 +859,7 @@ const SKINS={
    for(let k=0;k<9;k++){x.beginPath();for(let y=0;y<=h;y+=4)x.lineTo(k*w/9+7*Math.sin(y*.09+k),y);x.stroke()}grain(x,w,h,'#b9e08a',.3)}},
  kayisi:{ad:'Altın Kayısı',r:.3,mt:.08,map:(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffd76a');g.addColorStop(.55,'#f5a623');g.addColorStop(1,'#e07b12');x.fillStyle=g;x.fillRect(0,0,w,h);
    for(const o of[0,w]){const r=x.createRadialGradient(o+w*.3,h*.45,4,o+w*.3,h*.45,w*.22);r.addColorStop(0,'rgba(230,80,40,.55)');r.addColorStop(1,'rgba(230,80,40,0)');x.fillStyle=r;x.fillRect(0,0,w,h)}
-   grain(x,w,h,'#fff3c4',.35);x.strokeStyle='rgba(150,70,10,.55)';x.lineWidth=4;x.beginPath();for(let v=0;v<=h;v+=3)x.lineTo(w*.75+Math.sin(v/h*Math.PI)*6,v);x.stroke()}},
+   grain(x,w,h,'#fff3c4',.3);grain(x,w,h,'#c96a10',.15)}},
  piyon:{ad:'Piyon',r:.35,c:0xf2e4cc}};
 const SKIN_IDS=Object.keys(SKINS),texCache={};
 function skin(id){const d=SKINS[id],g=new THREE.Group();
@@ -867,6 +867,18 @@ function skin(id){const d=SKINS[id],g=new THREE.Group();
     const pts=[[0,0],[.3,0],[.31,.05],[.27,.1],[.25,.14],[.17,.2],[.12,.36],[.18,.4],[.18,.44],[.11,.48],[0,.5]].map(([a,b])=>new THREE.Vector2(a,b));
     const b=new THREE.Mesh(new THREE.LatheGeometry(pts,40),m),hd=new THREE.Mesh(new THREE.SphereGeometry(.15,28,18),m);hd.position.y=.6;
     for(const o of[b,hd]){o.castShadow=o.receiveShadow=true;o.position.y-=BR;g.add(o)}}
+  else if(id==='kayisi'){if(!texCache[id])texCache[id]=tex(d.map);
+    // gerçek kayısı: hafif basık gövde, bir yanında oluk, üstte çukur, sap ve yaprak
+    const geo=new THREE.SphereGeometry(BR,48,32),P=geo.attributes.position,v=new THREE.Vector3();
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).divideScalar(BR);
+      const cr=Math.exp(-(v.x*v.x)/.012)*Math.max(0,v.z)**1.5*.09,top=Math.exp(-((1-v.y)**2)/.01)*.07;
+      const r=BR*(1-cr-top);P.setXYZ(i,v.x*r*1.04,v.y*r*.93,v.z*r)}
+    geo.computeVertexNormals();
+    const o=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:texCache[id],roughness:d.r,metalness:d.mt||0}));o.castShadow=o.receiveShadow=true;g.add(o);
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(.018,.026,.12,8),new THREE.MeshStandardMaterial({color:0x6b4a2b,roughness:.8}));
+    st.position.set(0,BR*.88,0);st.rotation.z=.25;g.add(st);
+    const lf=new THREE.Mesh(new THREE.SphereGeometry(.13,16,10),new THREE.MeshStandardMaterial({color:0x4f9a3a,roughness:.6}));
+    lf.scale.set(1.5,.18,.65);lf.position.set(.14,BR*.97,.02);lf.rotation.set(.2,.3,-.35);lf.castShadow=true;g.add(lf)}
   else{if(d.map&&!texCache[id])texCache[id]=tex(d.map);
     const o=new THREE.Mesh(new THREE.SphereGeometry(BR,40,26),new THREE.MeshStandardMaterial({color:d.map?0xffffff:d.c,map:texCache[id]||null,roughness:d.r,metalness:d.mt||0}));
     o.castShadow=o.receiveShadow=true;o.rotation.y=-Math.PI/2;g.add(o)}
