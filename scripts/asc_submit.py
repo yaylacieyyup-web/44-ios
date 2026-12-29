@@ -72,6 +72,30 @@ if b["attributes"].get("usesNonExemptEncryption") is None:
 req("PATCH", f"/appStoreVersions/{VID}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
 print("Build bağlandı:", BUILD)
 
+# 3b) İngilizce sayfa (magaza/en.json): sürüm metinleri + uygulama adı/alt başlık
+def soft(m, path, body):
+    r = requests.request(m, API + path, headers={"Authorization": "Bearer " + tok(), "Content-Type": "application/json"}, data=json.dumps(body), timeout=60)
+    if r.status_code not in (200, 201, 204): print(f"UYARI {m} {path} -> {r.status_code} {r.text[:600]}"); return None
+    return r.json() if r.text else {}
+EN = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "magaza", "en.json")))
+locs = req("GET", f"/appStoreVersions/{VID}/appStoreVersionLocalizations")["data"]
+vat = {k: EN[k] for k in ("description", "keywords", "promotionalText", "supportUrl", "marketingUrl")}
+enl = next((l for l in locs if l["attributes"]["locale"] == "en-US"), None)
+if enl: soft("PATCH", f"/appStoreVersionLocalizations/{enl['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": enl["id"], "attributes": vat}})
+else: soft("POST", "/appStoreVersionLocalizations", {"data": {"type": "appStoreVersionLocalizations", "attributes": {"locale": "en-US", **vat}, "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": VID}}}}})
+print("İngilizce sürüm metinleri yazıldı")
+infos = [i for i in req("GET", f"/apps/{APP}/appInfos")["data"] if i["attributes"].get("state") not in ("READY_FOR_DISTRIBUTION",) and i["attributes"].get("appStoreState") not in ("READY_FOR_SALE",)]
+if infos:
+    iid = infos[0]["id"]; il = req("GET", f"/appInfos/{iid}/appInfoLocalizations")["data"]
+    tr = next(l for l in il if l["attributes"]["locale"].startswith("tr"))["attributes"]["name"]
+    en = next((l for l in il if l["attributes"]["locale"] == "en-US"), None)
+    for nm in (EN["name"], tr):
+        at = {"name": nm, "subtitle": EN["subtitle"], "privacyPolicyUrl": EN["privacyPolicyUrl"]}
+        if en: r = soft("PATCH", f"/appInfoLocalizations/{en['id']}", {"data": {"type": "appInfoLocalizations", "id": en["id"], "attributes": at}})
+        else: r = soft("POST", "/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": {"locale": "en-US", **at}, "relationships": {"appInfo": {"data": {"type": "appInfos", "id": iid}}}}})
+        if r is not None: print("İngilizce ad:", nm); break
+else: print("UYARI düzenlenebilir appInfo yok")
+
 # 4) Yenilikler
 for loc in req("GET", f"/appStoreVersions/{VID}/appStoreVersionLocalizations")["data"]:
     l = loc["attributes"]["locale"]; wn = WN_TR if l.startswith("tr") else WN_EN
@@ -80,6 +104,16 @@ for loc in req("GET", f"/appStoreVersions/{VID}/appStoreVersionLocalizations")["
 
 if not SUBMIT:
     print("Gönderim kapalı; hazır bırakıldı."); sys.exit(0)
+
+# 5a) Uygulama içi ürünler: ilk ürünler sürümle birlikte incelemeye gider
+for pid in EN["iap"]:
+    d = req("GET", f"/apps/{APP}/inAppPurchasesV2?filter[productId]={pid}&limit=5")["data"]
+    if not d: print("UYARI ürün yok", pid); continue
+    st = d[0]["attributes"].get("state")
+    if st == "READY_TO_SUBMIT":
+        r = soft("POST", "/inAppPurchaseSubmissions", {"data": {"type": "inAppPurchaseSubmissions", "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": d[0]["id"]}}}}})
+        print("Ürün eklendi:" if r is not None else "Ürün eklenemedi:", pid)
+    else: print("Ürün durumu:", pid, st)
 
 # 5) İncelemeye gönder
 rs = req("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
@@ -90,3 +124,6 @@ req("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
 req("PATCH", f"/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"], "attributes": {"submitted": True}}})
 time.sleep(10)
 print("İncelemeye gönderildi. Durum:", req("GET", f"/appStoreVersions/{VID}")["data"]["attributes"]["appStoreState"])
+for pid in EN["iap"]:
+    d = req("GET", f"/apps/{APP}/inAppPurchasesV2?filter[productId]={pid}&limit=5")["data"]
+    print("Ürün durumu:", pid, d[0]["attributes"].get("state") if d else "-")
