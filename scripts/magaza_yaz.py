@@ -166,3 +166,74 @@ def aday(g):
     r = api('PATCH', f'/v1/nominations/{nid}', {'data': {'type': 'nominations', 'id': nid, 'attributes': {'submitted': True}}}, soft=True)
     print('OK gonderildi' if r is not None else '?? gonderilemedi (taslak duruyor)')
     print('BITTI')
+
+
+# Uygulama içi ürünler: Destekçi Paketi (kalıcı) ve Çay ısmarla (tüketilir). Tekrar çalıştırmak güvenli.
+URUNLER = [
+    {'pid': 'com.yaylacigames.game44.destekci', 'tip': 'NON_CONSUMABLE', 'fiyat': 99.99, 'ref': 'Destekci Paketi',
+     'ad': 'Destekçi Paketi', 'acik': 'Reklamsız ödül, sınırsız can, Altın Kayısı topu',
+     'not': 'One-time supporter pack. Unlocks: rewards without watching ads, unlimited lives, the exclusive "Golden Apricot" ball and a heart badge. Open Settings (gear icon) > Destek ol > Destekci ol. Restore button is on the same screen.'},
+    {'pid': 'com.yaylacigames.game44.cay', 'tip': 'CONSUMABLE', 'fiyat': 19.99, 'ref': 'Cay ismarla',
+     'ad': 'Bize bir çay ısmarla', 'acik': 'Geliştiricilere küçük bir teşekkür',
+     'not': 'A tip for the two developers ("buy us a tea"). It unlocks nothing; the game shows a thank-you message and counts the teas. Open Settings (gear icon) > Destek ol > Cay ismarla.'},
+]
+
+
+def urunler(g):
+    api = g['api']; ROOT = g['ROOT']; aid = g['app']()['id']
+    rel = lambda t, i: {'data': {'type': t, 'id': i}}
+    shot = open(os.path.join(ROOT, 'magaza', 'urun-inceleme.png'), 'rb').read()
+    # Çin hariç bütün ülkeler (uygulama da Çin'de yok)
+    ter, nxt = [], '/v1/territories?limit=200'
+    while nxt:
+        j = api('GET', nxt); ter += [t['id'] for t in j['data']]; nxt = j.get('links', {}).get('next')
+    ter = [t for t in ter if t != 'CHN']
+    for u in URUNLER:
+        ex = api('GET', f'/v1/apps/{aid}/inAppPurchasesV2?filter[productId]={u["pid"]}&limit=5')['data']
+        if ex:
+            iid = ex[0]['id']; print('VAR', u['pid'], ex[0]['attributes'].get('state'))
+        else:
+            iid = api('POST', '/v2/inAppPurchases', {'data': {'type': 'inAppPurchases', 'attributes': {
+                'name': u['ref'], 'productId': u['pid'], 'inAppPurchaseType': u['tip'], 'reviewNote': u['not'], 'familySharable': False},
+                'relationships': {'app': rel('apps', aid)}}})['data']['id']
+            print('OK urun', u['pid'], iid)
+        # Türkçe ad ve açıklama
+        locs = api('GET', f'/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations')['data']
+        if not any(l['attributes']['locale'] == 'tr' for l in locs):
+            api('POST', '/v1/inAppPurchaseLocalizations', {'data': {'type': 'inAppPurchaseLocalizations',
+                'attributes': {'locale': 'tr', 'name': u['ad'], 'description': u['acik']}, 'relationships': {'inAppPurchaseV2': rel('inAppPurchases', iid)}}})
+            print('OK yerellestirme', u['pid'])
+        # fiyat: Türkiye taban ülke, diğer ülkeler Apple'ın eşdeğer fiyatı
+        pp, nxt, hit = None, f'/v2/inAppPurchases/{iid}/pricePoints?filter[territory]=TUR&limit=200', None
+        near = []
+        while nxt and not hit:
+            j = api('GET', nxt)
+            for p in j['data']:
+                c = float(p['attributes']['customerPrice']); near.append(c)
+                if abs(c - u['fiyat']) < 0.001: hit = p['id']
+            nxt = j.get('links', {}).get('next')
+        if not hit:
+            print('?? fiyat bulunamadi', u['fiyat'], 'yakinlar:', sorted(near, key=lambda c: abs(c - u['fiyat']))[:6]); continue
+        r = api('POST', '/v1/inAppPurchasePriceSchedules', {'data': {'type': 'inAppPurchasePriceSchedules', 'relationships': {
+            'inAppPurchase': rel('inAppPurchases', iid), 'baseTerritory': rel('territories', 'TUR'),
+            'manualPrices': {'data': [{'type': 'inAppPurchasePrices', 'id': '${p0}'}]}}},
+            'included': [{'type': 'inAppPurchasePrices', 'id': '${p0}', 'attributes': {'startDate': None},
+                          'relationships': {'inAppPurchasePricePoint': rel('inAppPurchasePricePoints', hit)}}]}, soft=True)
+        print('OK fiyat' if r is not None else '?? fiyat yazilamadi', u['pid'], u['fiyat'])
+        r = api('POST', '/v1/inAppPurchaseAvailabilities', {'data': {'type': 'inAppPurchaseAvailabilities', 'attributes': {'availableInNewTerritories': True},
+            'relationships': {'inAppPurchase': rel('inAppPurchases', iid), 'availableTerritories': {'data': [{'type': 'territories', 'id': t} for t in ter]}}}}, soft=True)
+        print('OK ulkeler' if r is not None else '?? ulkeler yazilamadi', len(ter))
+        # inceleme ekran görüntüsü
+        cur = api('GET', f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot', soft=True)
+        if not (cur and cur.get('data')):
+            r = api('POST', '/v1/inAppPurchaseAppStoreReviewScreenshots', {'data': {'type': 'inAppPurchaseAppStoreReviewScreenshots',
+                'attributes': {'fileName': 'urun-inceleme.png', 'fileSize': len(shot)}, 'relationships': {'inAppPurchaseV2': rel('inAppPurchases', iid)}}})['data']
+            for op in r['attributes']['uploadOperations']:
+                h = {x['name']: x['value'] for x in op['requestHeaders']}
+                q = requests.request(op['method'], op['url'], headers=h, data=shot[op['offset']:op['offset'] + op['length']]); q.raise_for_status()
+            api('PATCH', f'/v1/inAppPurchaseAppStoreReviewScreenshots/{r["id"]}', {'data': {'type': 'inAppPurchaseAppStoreReviewScreenshots', 'id': r['id'],
+                'attributes': {'uploaded': True, 'sourceFileChecksum': hashlib.md5(shot).hexdigest()}}})
+            print('OK inceleme gorseli', u['pid'])
+        st = api('GET', f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state')
+        print('DURUM', u['pid'], st)
+    print('BITTI')

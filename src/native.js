@@ -3,6 +3,7 @@
 import { Capacitor } from '@capacitor/core';
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { InAppReview } from '@capacitor-community/in-app-review';
+import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 
 const REWARD_ID = __REWARD_ID__;
@@ -114,6 +115,36 @@ async function apple() {
   return { idToken: res.idToken, nonce: n, email: (res.profile && res.profile.email) || '' };
 }
 
+// Uygulama içi satın alma (Apple StoreKit 2). Oyun yalnızca bu dört işlevi kullanır.
+const PAY_IDS = ['com.yaylacigames.game44.destekci', 'com.yaylacigames.game44.cay'];
+const INAPP = { productType: PURCHASE_TYPE.INAPP };
+const Pay = {
+  ids: PAY_IDS,
+  // { id: '₺99,99' } biçiminde mağaza fiyatları; mağazaya ulaşılamazsa boş
+  async prices() {
+    const r = await NativePurchases.getProducts({ productIdentifiers: PAY_IDS, ...INAPP });
+    const o = {};
+    for (const p of (r && r.products) || []) o[p.identifier] = p.priceString;
+    return o;
+  },
+  // true: satın alındı · false: oyuncu vazgeçti · hata: başka bir sorun
+  async buy(id) {
+    try {
+      const t = await NativePurchases.purchaseProduct({ productIdentifier: id, quantity: 1, ...INAPP });
+      return !!(t && t.transactionId);
+    } catch (e) {
+      if (/cancel|iptal|userCancel|2\b/i.test(String((e && (e.code || e.message)) || e))) return false;
+      throw e;
+    }
+  },
+  // sahip olunan kalıcı ürünler. sync: true yalnızca "Geri yükle" düğmesinde (Apple girişi isteyebilir)
+  async owned(sync) {
+    if (sync) await NativePurchases.restorePurchases();
+    const r = await NativePurchases.getPurchases(INAPP);
+    return [...new Set(((r && r.purchases) || []).map(t => t.productIdentifier))];
+  },
+};
+
 // iPhone'un sessiz düğmesi açıkken de oyun sesi ve müzik çalsın:
 // iOS 17+ için Audio Session API, daha eskiler için ilk dokunuşta sessiz bir <audio> döngüsü
 function audioPlayback() {
@@ -127,6 +158,7 @@ function audioPlayback() {
 
 if (Capacitor.isNativePlatform()) {
   audioPlayback();
+  window.NativePay = Pay;
   window.NativeAd = {
     show,
     apple,

@@ -242,7 +242,13 @@ body.night #score,body.night #hint,body.night #pop{color:#f4efe4}body.night #pop
 #lbL i{width:26px;font-style:normal;font-weight:700;opacity:.55}#lbL span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbL b{font-variant-numeric:tabular-nums}
 #lbM{font-size:13px;opacity:.6;margin:6px 2px 0;text-align:center}
 .chb{text-align:center;padding:6px 4px 4px}.chb .big{font:400 64px/1 Anton,Impact,sans-serif;margin:8px 0}.chb p{margin:6px 0;font-size:16px}
-.chb button,.shbtn{font:500 17px Rubik,sans-serif;min-height:50px;min-width:200px;padding:0 28px;border-radius:25px;border:0;cursor:pointer;background:var(--ink);color:#fff;margin-top:14px}
+.chb button,.sup{text-align:center}.sup-in{margin:0 0 14px;color:#55505f;line-height:1.45}
+.sup-c{background:#fff7e6;border:1.5px solid #f5c66b;border-radius:18px;padding:14px 16px 16px;margin:0 0 12px}.sup-c+.sup-c{background:#f4f1fa;border-color:#ddd6ea}
+.sup-c h5{margin:0 0 8px;font:600 18px Rubik,sans-serif}.sup-c ul{list-style:none;margin:0;padding:0;line-height:1.7}.sup-c li:before{content:'✓ ';color:#e08a00;font-weight:700}
+.sup-c p{margin:0;line-height:1.45;color:#55505f}.sup-c small{display:block;margin-top:6px;color:#8a8399;font-size:12px}.sup-c .shbtn{margin-top:12px}
+.sup-c.done{border-color:#7cc47f;background:#eefaee}.sup-ok{font-weight:600;color:#2e7d32!important;margin-top:8px!important}
+.shbtn.b2{background:#fff;color:var(--ink);border:2px solid var(--ink)}.sup-er{min-height:1.2em;margin:6px 0 0;color:#c0392b;font-size:14px}.lnk.sup{display:block;margin:10px auto 0}
+.shbtn{font:500 17px Rubik,sans-serif;min-height:50px;min-width:200px;padding:0 28px;border-radius:25px;border:0;cursor:pointer;background:var(--ink);color:#fff;margin-top:14px}
 #toast{z-index:11;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translate(-50%,-16px);opacity:0;background:#2b2840;color:#fff;padding:9px 16px;border-radius:20px;font:500 14px Rubik,sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.3);box-shadow:0 8px 24px -8px rgba(30,20,60,.5);max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast .pl.ov{border-radius:999px;padding:0 8px}#toast .pl{display:inline-block;border:1.5px solid #fff;border-radius:5px;padding:0 5px;margin-right:6px;font:400 14px/1.3 Anton,Impact,sans-serif}
@@ -851,6 +857,9 @@ const SKINS={
    for(const u of[w*.25,w*.75]){x.fillStyle='#fff';x.beginPath();x.ellipse(u,h/2,h*.17,h*.17,0,0,7);x.fill();x.fillStyle='#17171d';x.font='800 '+(h*.22|0)+'px Rubik,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('8',u,h/2+2)}}},
  karpuz:{ad:'Karpuz',r:.4,map:(x,w,h)=>{x.fillStyle='#3f9d46';x.fillRect(0,0,w,h);x.strokeStyle='#17542a';x.lineWidth=16;
    for(let k=0;k<9;k++){x.beginPath();for(let y=0;y<=h;y+=4)x.lineTo(k*w/9+7*Math.sin(y*.09+k),y);x.stroke()}grain(x,w,h,'#b9e08a',.3)}},
+ kayisi:{ad:'Altın Kayısı',r:.3,mt:.08,map:(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffd76a');g.addColorStop(.55,'#f5a623');g.addColorStop(1,'#e07b12');x.fillStyle=g;x.fillRect(0,0,w,h);
+   for(const o of[0,w]){const r=x.createRadialGradient(o+w*.3,h*.45,4,o+w*.3,h*.45,w*.22);r.addColorStop(0,'rgba(230,80,40,.55)');r.addColorStop(1,'rgba(230,80,40,0)');x.fillStyle=r;x.fillRect(0,0,w,h)}
+   grain(x,w,h,'#fff3c4',.35);x.strokeStyle='rgba(150,70,10,.55)';x.lineWidth=4;x.beginPath();for(let v=0;v<=h;v+=3)x.lineTo(w*.75+Math.sin(v/h*Math.PI)*6,v);x.stroke()}},
  piyon:{ad:'Piyon',r:.35,c:0xf2e4cc}};
 const SKIN_IDS=Object.keys(SKINS),texCache={};
 function skin(id){const d=SKINS[id],g=new THREE.Group();
@@ -859,7 +868,7 @@ function skin(id){const d=SKINS[id],g=new THREE.Group();
     const b=new THREE.Mesh(new THREE.LatheGeometry(pts,40),m),hd=new THREE.Mesh(new THREE.SphereGeometry(.15,28,18),m);hd.position.y=.6;
     for(const o of[b,hd]){o.castShadow=o.receiveShadow=true;o.position.y-=BR;g.add(o)}}
   else{if(d.map&&!texCache[id])texCache[id]=tex(d.map);
-    const o=new THREE.Mesh(new THREE.SphereGeometry(BR,40,26),new THREE.MeshStandardMaterial({color:d.map?0xffffff:d.c,map:texCache[id]||null,roughness:d.r}));
+    const o=new THREE.Mesh(new THREE.SphereGeometry(BR,40,26),new THREE.MeshStandardMaterial({color:d.map?0xffffff:d.c,map:texCache[id]||null,roughness:d.r,metalness:d.mt||0}));
     o.castShadow=o.receiveShadow=true;o.rotation.y=-Math.PI/2;g.add(o)}
   g.userData.id=id;scene.add(g);return g}
 function splash(x,y,z,n,col=0xffffff,sp=2){const geo=new THREE.SphereGeometry(.06,8,6);
@@ -1254,21 +1263,22 @@ PRO.max=Math.min(TOT,Math.max(PRO.max,0,+best.tas||0,+best.halka||0));
 function saveP(){try{localStorage.setItem('tek3d-pro',JSON.stringify(PRO))}catch(e){}}
 /* ============ CAN SİSTEMİ: enerji canı + devam canı + reklam ============ */
 const LMAX=5,LREG=20*60e3;
-function lives(){const n=Date.now();if(typeof PRO.lf!=='number'||PRO.lf>LMAX||PRO.lf<0||!(PRO.lt<=n)){PRO.lf=Math.min(LMAX,Math.max(0,PRO.lf|0));if(PRO.lf===0&&typeof PRO.lt!=='number')PRO.lf=LMAX;PRO.lt=n}
+function lives(){if(PRO.dp)return LMAX;const n=Date.now();if(typeof PRO.lf!=='number'||PRO.lf>LMAX||PRO.lf<0||!(PRO.lt<=n)){PRO.lf=Math.min(LMAX,Math.max(0,PRO.lf|0));if(PRO.lf===0&&typeof PRO.lt!=='number')PRO.lf=LMAX;PRO.lt=n}
   if(PRO.lf>=LMAX){PRO.lt=n;return LMAX}const k=Math.floor((n-PRO.lt)/LREG);if(k>0){PRO.lf=Math.min(LMAX,PRO.lf+k);PRO.lt=PRO.lf>=LMAX?n:PRO.lt+k*LREG;saveP()}return PRO.lf}
-function useLife(){if(lives()>=LMAX)PRO.lt=Date.now();PRO.lf=Math.max(0,PRO.lf-1);saveP();lifeUI()}
+function useLife(){if(PRO.dp)return;if(lives()>=LMAX)PRO.lt=Date.now();PRO.lf=Math.max(0,PRO.lf-1);saveP();lifeUI()}
 function addLife(){lives();PRO.lf=Math.min(LMAX,PRO.lf+1);if(PRO.lf>=LMAX)PRO.lt=Date.now();saveP();lifeUI()}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const hearts=n=>'<span class="hrt">'+Array.from({length:LMAX},(_,i)=>'<i class="'+(i<n?'on':'')+'">♥</i>').join('')+'</span>';
-function lifeUI(){const n=lives(),t=n<LMAX?mmss(PRO.lt+LREG-Date.now()):'',b=$('b-can');if(b){const s=b.querySelector('span'),v=n+(t?' · '+t:'');if(s.textContent!==v)s.textContent=v;b.classList.toggle('low',n===0)}
+function lifeUI(){const n=lives(),t=n<LMAX?mmss(PRO.lt+LREG-Date.now()):'',b=$('b-can');if(b){const s=b.querySelector('span'),v=PRO.dp?'∞':n+(t?' · '+t:'');if(s.textContent!==v)s.textContent=v;b.classList.toggle('low',n===0)}
   const lt=$('lvT');if(lt)lt.textContent=t;const lv=$('lv');if(lv&&!$('ov').hidden)lv.innerHTML='♥ '+n+(t?' <small>· yeni can '+t+'</small>':'')}
 setInterval(lifeUI,1000);
 function gate(fn){if(lives()>0)fn();else noLife(fn)}
 function noLife(fn){const n=lives(),full=n>=LMAX;
-  const b=sheet(n?'Canların':'Canın bitti','<div class="chb">'+hearts(n)+'<p>'+(full?'Canların dolu, iyi oyunlar!':'Yeni can <b id="lvT">'+mmss(PRO.lt+LREG-Date.now())+'</b> sonra dolar.')+'</p>'+(full?'':'<button class="shbtn" id="adLife">▶ Reklam izle, 1 can kazan</button>')+'<p class="lvn">Her oyun 1 can harcar. Canlar 20 dakikada bir dolar, en fazla '+LMAX+'.</p></div>');
+  const b=sheet(n?'Canların':'Canın bitti','<div class="chb">'+hearts(n)+'<p>'+(full?'Canların dolu, iyi oyunlar!':'Yeni can <b id="lvT">'+mmss(PRO.lt+LREG-Date.now())+'</b> sonra dolar.')+'</p>'+(full?'':'<button class="shbtn" id="adLife">▶ Reklam izle, 1 can kazan</button>')+(window.NativePay?'<button class="lnk sup" id="lvSup">💛 Destekçi ol, canların sınırsız olsun</button>':'')+'<p class="lvn">Her oyun 1 can harcar. Canlar 20 dakikada bir dolar, en fazla '+LMAX+'.</p></div>');
+  const ls=$('lvSup');if(ls)ls.addEventListener('click',()=>{shut();setTimeout(supSheet,60)});
   const a=$('adLife');if(a)a.addEventListener('click',()=>{a.disabled=true;AD.show('can').then(ok=>{if(!ok){a.disabled=false;return}addLife();toast('+1 can ♥',1400);shut();if(fn)fn()})})}
 /* reklam: şimdilik test ekranı; reklam hesabı bağlanınca burası gerçek ödüllü reklamı çağıracak */
-const AD={busy:false,show(kind){if(this.busy)return Promise.resolve(false);this.busy=true;
+const AD={busy:false,show(kind){if(PRO.dp){toast('💛 Destekçi: reklamsız',1200);return Promise.resolve(true)}if(this.busy)return Promise.resolve(false);this.busy=true;
   if(window.NativeAd){const c=SFX.ctx;MUS.duck(0);if(c&&c.state==='running')c.suspend().catch(()=>{});
     return Promise.resolve().then(()=>NativeAd.show(kind)).catch(()=>false).then(ok=>{this.busy=false;SFX.wake();MUS.duck(S.over?.35:1);return !!ok})}
   return new Promise(res=>{const e=$('adv'),c=e.querySelector('b');e.hidden=false;MUS.duck(.12);let n=3;c.textContent=n;
@@ -1283,7 +1293,7 @@ function revAsk(t){if(S.rev||S.daily||S.ch||!G||!G.revive||S.score-(S.from||0)<5
   $('revY').onclick=()=>{if(early())return;clearTimeout(revT);e.hidden=true;AD.show('devam').then(ok=>{if(!ok||!G){fin();return}S.hold=false;G.revive();last=performance.now()})};
   return true}
 const PRICE={top:0,futbol:0,basket:0,tenis:100,plaj:250,bilardo:500,karpuz:800,piyon:1200};
-const owned=id=>PRO.st>=(PRICE[id]||0);
+const owned=id=>id==='kayisi'?!!PRO.dp:PRO.st>=(PRICE[id]||0);
 function firstBall(g){const s=PRO.sel;return s!=='mix'&&SKINS[s]&&owned(s)&&(g==='tas'||s!=='piyon')?s:'top'}
 function nextBall(g,cur){if(PRO.sel!=='mix')return null;const ids=SKIN_IDS.filter(k=>k!==cur&&owned(k)&&(g==='tas'||k!=='piyon'));return ids.length?ids[Math.floor(Math.random()*ids.length)]:null}
 const today=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
@@ -1310,6 +1320,30 @@ function prog(){const s=S.score,tr=!G||TOUR(G.id);
     else{const t=performance.now();if(t-S.tq>1100){S.tq=t;toast('<span class="pl">'+String(n).padStart(2,'0')+'</span>'+IL[n-1]+' koleksiyona eklendi',1300)}}}}
 /* puanlama: yeterince oynayıp yeni rekor kıran oyuncuya, 60 günde en fazla bir kez Apple'ın kendi puan penceresi */
 function rateAsk(nw,sc){PRO.og=(PRO.og||0)+1;if(!nw||sc<15||PRO.og<6||!window.NativeAd||!NativeAd.review)return;if(Date.now()-(PRO.rv||0)<60*864e5)return;PRO.rv=Date.now();saveP();setTimeout(()=>{try{NativeAd.review()}catch(e){}},1800)}
+/* destek: Destekçi Paketi (tek seferlik) ve çay ısmarla (her seferinde) — yalnızca iOS uygulamasında */
+const SUP={d:'com.yaylacigames.game44.destekci',c:'com.yaylacigames.game44.cay',pr:{},busy:false};
+function supSheet(){if(!window.NativePay)return;const P=SUP.pr,pd=P[SUP.d]||'',pc=P[SUP.c]||'';
+  const b=sheet('Destek ol 💛','<div class="sup">'
+   +'<p class="sup-in">44\'ü evde iki kişi yapıyoruz. Oyun ücretsiz kalacak; beğendiysen bizi buradan destekleyebilirsin.</p>'
+   +'<div class="sup-c'+(PRO.dp?' done':'')+'"><h5>💛 Destekçi Paketi</h5><ul><li>Reklam izlemeden ödüller</li><li>Sınırsız can</li><li>Özel top: Altın Kayısı 🍑</li><li>Adının yanında 💛 rozeti</li></ul>'
+   +(PRO.dp?'<p class="sup-ok">Destekçisin, çok teşekkürler!</p>':'<button class="shbtn" id="spD">Destekçi ol'+(pd?' · '+esc(pd):'')+'</button><small>Tek seferlik ödeme, abonelik değil.</small>')+'</div>'
+   +'<div class="sup-c"><h5>☕ Bize bir çay ısmarla</h5><p>Hiçbir şey açmaz, sadece bizi çok mutlu eder.'+(PRO.cy?' Şimdiye kadar <b>'+PRO.cy+'</b> çay ısmarladın!':'')+'</p>'
+   +'<button class="shbtn b2" id="spC">Çay ısmarla'+(pc?' · '+esc(pc):'')+'</button></div>'
+   +'<button class="lnk" id="spR">Satın alımları geri yükle</button><p class="sup-er" id="spE"></p></div>');
+  const er=t=>{const e=$('spE');if(e)e.textContent=t||''};
+  const buy=(id,ok)=>{if(SUP.busy)return;SUP.busy=true;er('');SFX.init();
+    NativePay.buy(id).then(r=>{if(r)ok()}).catch(()=>er('Satın alma şu an yapılamadı. Biraz sonra tekrar dene.')).finally(()=>{SUP.busy=false})};
+  const d=b.querySelector('#spD');if(d)d.addEventListener('click',()=>buy(SUP.d,()=>{supGive();toast('💛 Destekçimiz oldun, teşekkürler!',2600);supSheet()}));
+  b.querySelector('#spC').addEventListener('click',()=>buy(SUP.c,()=>{PRO.cy=(PRO.cy||0)+1;saveP();if(ACC.em())ACC.push().catch(()=>{});
+    SFX.tone(660,.1,'sine',.08);setTimeout(()=>SFX.tone(880,.14,'sine',.08),120);toast('☕ Çayın geldi, eline sağlık!',2600);supSheet()}));
+  b.querySelector('#spR').addEventListener('click',()=>{if(SUP.busy)return;SUP.busy=true;er('Kontrol ediliyor…');
+    NativePay.owned(true).then(ids=>{if(ids.includes(SUP.d)){supGive();er('');toast('💛 Destekçi Paketi geri yüklendi',2200);supSheet()}else er('Geri yüklenecek bir satın alma bulunamadı.')})
+     .catch(()=>er('Geri yükleme şu an yapılamadı.')).finally(()=>{SUP.busy=false})});
+  if(!pd||!pc)supPrices().then(()=>{if(SUP.pr[SUP.d]&&$('spE')&&$('spD')&&!$('spD').textContent.includes('·'))supSheet()})}
+function supGive(){const was=PRO.dp;PRO.dp=1;saveP();lifeUI();if(!was&&ACC.em())ACC.push().catch(()=>{})}
+function supPrices(){return NativePay.prices().then(p=>{Object.assign(SUP.pr,p)}).catch(()=>{})}
+function supBoot(){if(!window.NativePay)return;supPrices();NativePay.owned(false).then(ids=>{if(ids.includes(SUP.d)&&!PRO.dp)supGive()}).catch(()=>{})}
+
 /* oyun bitince: yıldız, günlük rekor, sıralama */
 const jtx=n=>n+' '+(G&&G.id==='yol'?'dönüş':'zıplama');
 function record(k){const sc=S.score;PRO.tut[k]=1;PRO.jt+=S.j||0;S.tut=false;const was=SKIN_IDS.filter(owned);const earn=Math.max(0,sc-(S.from||0));PRO.st+=earn;const nb=SKIN_IDS.filter(i=>owned(i)&&!was.includes(i));
@@ -1353,10 +1387,11 @@ function ballPics(){if(BP)return BP;BP={};const w=150;cam.clearViewOffset();R.se
   for(const id of SKIN_IDS){const b=skin(id);b.rotation.set(.25,.7,0);R.render(scene,cam);BP[id]=cv.toDataURL('image/png');scene.remove(b);dropObj(b)}
   size();return BP}
 function topSheet(){const P=ballPics(),own=SKIN_IDS.filter(owned);
-  const card=id=>{const o=owned(id),on=PRO.sel===id;return'<button class="ball'+(o?'':' lock')+(on?' on':'')+'" data-id="'+id+'"><img alt="" src="'+P[id]+'">'+SKINS[id].ad+'<small>'+(o?(on?'Seçili':id==='piyon'?'Sadece Taş':'Seç'):'★ '+PRICE[id])+'</small></button>'};
+  const card=id=>{const o=owned(id),on=PRO.sel===id;return'<button class="ball'+(o?'':' lock')+(on?' on':'')+'" data-id="'+id+'"><img alt="" src="'+P[id]+'">'+SKINS[id].ad+'<small>'+(o?(on?'Seçili':id==='piyon'?'Sadece Taş':'Seç'):id==='kayisi'?'💛 Destekçi':'★ '+PRICE[id])+'</small></button>'};
   const mix='<button class="ball'+(PRO.sel==='mix'?' on':'')+'" data-id="mix"><span class="mix">'+own.slice(0,4).map(i=>'<img alt="" src="'+P[i]+'">').join('')+'</span>Karışık<small>'+(PRO.sel==='mix'?'Seçili':'Oyunda değişir')+'</small></button>';
   const b=sheet('Toplar','<p class="stars">★ '+PRO.st+' yıldız · Her puan bir yıldız kazandırır</p><div class="balls">'+mix+SKIN_IDS.map(card).join('')+'</div>');
   b.querySelector('.balls').addEventListener('click',e=>{const t=e.target.closest('.ball');if(!t)return;const id=t.dataset.id;SFX.init();
+    if(id==='kayisi'&&!owned(id)){shut();setTimeout(supSheet,60);return}
     if(id!=='mix'&&!owned(id)){SFX.tone(220,.12,'sine',.08);toast((PRICE[id]-PRO.st)+' yıldız daha topla, '+SKINS[id].ad.toLocaleLowerCase('tr')+' açılsın');return}
     PRO.sel=id;saveP();SFX.tone(660,.08,'sine',.08);topSheet()})}
 
@@ -1436,7 +1471,7 @@ const ACC={
   let d;try{d=JSON.parse((await r.json()).fields.d.stringValue)}catch(e){return}
   for(const k in d.best||{})best[k]=Math.max(best[k]||0,+d.best[k]||0);try{localStorage.setItem('tek3d-best',JSON.stringify(best))}catch(e){}
   const c=d.pro||{};for(const k of['jt','st'])PRO[k]=Math.max(+PRO[k]||0,+c[k]||0);if(c.mv)for(const k of['max','ef'])PRO[k]=Math.max(+PRO[k]||0,+c[k]||0);PRO.max=Math.min(TOT,Math.max(PRO.max,+best.tas||0,+best.halka||0));
-  PRO.day=Object.assign({},c.day||{},PRO.day||{});PRO.tut=Object.assign({},c.tut||{},PRO.tut||{});if(!PRO.ad&&c.ad)PRO.ad=c.ad;if(c.sel&&PRO.sel==='mix')PRO.sel=c.sel;saveP()},
+  PRO.day=Object.assign({},c.day||{},PRO.day||{});PRO.tut=Object.assign({},c.tut||{},PRO.tut||{});if(!PRO.ad&&c.ad)PRO.ad=c.ad;if(c.dp)PRO.dp=1;PRO.cy=Math.max(+PRO.cy||0,+c.cy||0);if(c.sel&&PRO.sel==='mix')PRO.sel=c.sel;saveP()},
  msg(e){const m=String(e&&e.message||e);if(/cancel|1001|iptal/i.test(m))return'';return({EMAIL_EXISTS:'Bu e-postayla zaten bir hesap var. "Giriş yap"ı dene.',INVALID_EMAIL:'E-posta adresi geçersiz görünüyor.',
   WEAK_PASSWORD:'Şifre en az 6 karakter olmalı.',MISSING_PASSWORD:'Şifreyi yaz.',INVALID_LOGIN_CREDENTIALS:'E-posta ya da şifre yanlış.',EMAIL_NOT_FOUND:'Bu e-postayla bir hesap yok.',
   INVALID_PASSWORD:'Şifre yanlış.',USER_DISABLED:'Bu hesap kapatılmış.',TOO_MANY_ATTEMPTS_TRY_LATER:'Çok fazla deneme oldu, biraz sonra tekrar dene.',
@@ -1447,7 +1482,7 @@ function setSheet(){const em=ACC.em();
   const pvd=(FB.a&&FB.a.pv)||(()=>{try{return JSON.parse(localStorage.getItem('tek3d-fb')||'null')?.pv}catch(e){}})();
   const acc=em?'<p>'+(pvd==='apple'?'Apple ile giriş yaptın':'Hesabın')+': <b>'+esc(em)+'</b><br>İlerlemen ve rekorların buluta yedekleniyor. Başka telefonda bu hesapla girersen kaldığın yerden devam edersin.</p><div class="two"><button class="b1" id="aSync">Şimdi yedekle</button><button class="b2" id="aOut">Çıkış yap</button></div><p class="er" id="aEr"></p><button class="lnk red" id="aDel">Hesabımı sil</button>'
    :'<p>Hesap açarsan rekorların, yıldızların ve il koleksiyonun kaybolmaz; telefon değiştirsen de devam edersin.</p>'+(window.NativeAd&&NativeAd.apple?'<button class="apl" id="aApl"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1-2.9-4.1zM13.9 5.2c.7-.8 1.2-2 1-3.2-1 0-2.3.7-3 1.5-.7.8-1.2 2-1.1 3.1 1.2.1 2.4-.6 3.1-1.4z"/></svg>Apple ile giriş yap</button><p class="or">ya da e-postayla</p>':'')+'<input id="aEm" type="email" inputmode="email" autocomplete="email" placeholder="E-posta" autocapitalize="off" spellcheck="false"><input id="aPw" type="password" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)"><p class="er" id="aEr"></p><div class="two"><button class="b1" id="aUp">Kaydol</button><button class="b2" id="aIn">Giriş yap</button></div><button class="lnk" id="aRs">Şifremi unuttum</button>';
-  const b=sheet('Ayarlar','<div class="st-sec"><h4>Oyuncu</h4><div class="st-row"><span>Adın: <b id="stNm">'+esc(nick())+'</b></span><button class="lnk" id="aNm">✏️ Değiştir</button></div></div><div class="st-sec"><h4>Ses</h4>'+tg('mus',MUS.on,'Müzik')+volRow('vMu','Müzik sesi',AY.mv)+tg('snd',SFX.on,'Ses efektleri')+volRow('vFx','Efekt sesi',AY.fv)+tg('vib',SFX.vb,'Titreşim')+'<div class="st-row"><span>44 Radyo</span><button class="lnk" id="aRad">Aç</button></div></div>'+'<div class="st-sec"><h4>Yardım</h4><div class="st-row"><span>Tuşlar ne işe yarar?</span><button class="lnk" id="aTour">Rehberi göster</button></div></div>'
+  const b=sheet('Ayarlar',(window.NativePay?'<div class="st-sec"><h4>Destek ol</h4><div class="st-row"><span>'+(PRO.dp?'💛 Destekçisin, teşekkürler!':'💛 Destekçi Paketi · ☕ Çay ısmarla')+'</span><button class="lnk" id="aSup">Aç</button></div></div>':'')+'<div class="st-sec"><h4>Oyuncu</h4><div class="st-row"><span>Adın: <b id="stNm">'+esc(nick())+'</b>'+(PRO.dp?' 💛':'')+'</span><button class="lnk" id="aNm">✏️ Değiştir</button></div></div><div class="st-sec"><h4>Ses</h4>'+tg('mus',MUS.on,'Müzik')+volRow('vMu','Müzik sesi',AY.mv)+tg('snd',SFX.on,'Ses efektleri')+volRow('vFx','Efekt sesi',AY.fv)+tg('vib',SFX.vb,'Titreşim')+'<div class="st-row"><span>44 Radyo</span><button class="lnk" id="aRad">Aç</button></div></div>'+'<div class="st-sec"><h4>Yardım</h4><div class="st-row"><span>Tuşlar ne işe yarar?</span><button class="lnk" id="aTour">Rehberi göster</button></div></div>'
    +'<div class="st-sec acc"><h4>Hesap</h4>'+acc+'</div>'
    +'<div class="st-sec"><h4>Diğer</h4><div class="st-row"><span>Gizlilik politikası</span><a class="lnk" href="https://yaylacieyyup-web.github.io/gizlilik.html" target="_blank" rel="noopener">Aç</a></div>'
    +(window.NativeAd&&NativeAd.privacy?'<div class="st-row"><span>Reklam gizlilik seçenekleri</span><button class="lnk" id="aPriv">Aç</button></div>':'')+'</div>'
@@ -1455,7 +1490,7 @@ function setSheet(){const em=ACC.em();
   b.querySelectorAll('.tg').forEach(t=>t.addEventListener('click',()=>{$(t.dataset.t).click();const on=t.dataset.t==='mus'?MUS.on:t.dataset.t==='snd'?SFX.on:SFX.vb;t.setAttribute('aria-pressed',on)}));
   b.querySelector('#aNm').addEventListener('click',()=>nmOpen(()=>{const e=$('stNm');if(e)e.textContent=nick()}));
   b.querySelector('#aTour').addEventListener('click',()=>{shut();setTimeout(tourOpen,120)});
-  volWire(b);b.querySelector('#aRad').addEventListener('click',()=>{shut();setTimeout(radSheet,60)});
+  volWire(b);const sp=b.querySelector('#aSup');if(sp)sp.addEventListener('click',()=>{shut();setTimeout(supSheet,60)});b.querySelector('#aRad').addEventListener('click',()=>{shut();setTimeout(radSheet,60)});
   const er=t=>{const e=$('aEr');if(e)e.textContent=t||''};
   const busy=(f)=>async ev=>{const bt=ev.currentTarget;b.querySelectorAll('.acc button').forEach(x=>x.disabled=true);er('');try{await f()}catch(e){er(ACC.msg(e))}finally{if(b.isConnected)b.querySelectorAll('.acc button').forEach(x=>x.disabled=false)}};
   const vals=()=>{const e=$('aEm').value.trim(),p=$('aPw').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))throw Error('INVALID_EMAIL');if(p.length<6)throw Error('WEAK_PASSWORD');return[e,p]};
@@ -1478,7 +1513,7 @@ function lbSheet(){sheet('Sıralama','<div class="nick"><span>Adın: <b id="nkV"
   let tok=0;
   async function load(){const my=++tok,L=$('lbL'),M=$('lbM');if(!L)return;L.innerHTML='';M.textContent='Yükleniyor…';const bd=lbG+'_'+(lbP==='day'?today():'all');
     try{await lbSync().catch(()=>{});const rows=await FB.top(bd);if(my!==tok||!$('lbL'))return;
-      rows.forEach((r,i)=>{const li=document.createElement('li');if(FB.a&&r.u===FB.a.u)li.className='me';li.innerHTML='<i>'+(i+1)+'</i><span></span><b>'+r.s+'</b>';li.querySelector('span').textContent=r.ad;L.appendChild(li)});
+      rows.forEach((r,i)=>{const li=document.createElement('li');if(FB.a&&r.u===FB.a.u)li.className='me';li.innerHTML='<i>'+(i+1)+'</i><span></span><b>'+r.s+'</b>';li.querySelector('span').textContent=r.ad+(li.className==='me'&&PRO.dp?' 💛':'');L.appendChild(li)});
       M.textContent=rows.length?(lbP==='day'?'Günün yarışı: bugün herkes aynı parkurda.':'Bütün zamanların en iyileri.'):(lbP==='day'?'Bugün henüz kimse yok. Günün yarışında oyna, ilk sen ol!':'Henüz skor yok. İlk sen ol!')}
     catch(e){if(my!==tok)return;M.textContent='Sıralamaya şu an ulaşılamıyor. Skorların cihazında duruyor, bağlantı gelince gönderilecek.'}}
   segs();load()}
@@ -1589,7 +1624,7 @@ function brand(next){const e=$('brand'),t0=performance.now();let heard=false,don
     end()})}
 function intro(){const e=$('intro'),h=e.querySelector('h1');e.hidden=false;
   if(APP){MUS.hold=false;SFX.init();MUS.play()}
-  const go=()=>{if(e.classList.contains('out'))return;blockTap(650);if(window.NativeAd&&NativeAd.prep)setTimeout(()=>NativeAd.prep(),900);MUS.hold=false;SFX.init();MUS.play();SFX.morph();e.classList.add('out');setTimeout(()=>e.hidden=true,520);if(CH.on)setTimeout(chSheet,350);else setTimeout(tourAuto,APP?2600:1200)};
+  const go=()=>{if(e.classList.contains('out'))return;blockTap(650);if(window.NativeAd&&NativeAd.prep)setTimeout(()=>NativeAd.prep(),900);setTimeout(supBoot,2500);MUS.hold=false;SFX.init();MUS.play();SFX.morph();e.classList.add('out');setTimeout(()=>e.hidden=true,520);if(CH.on)setTimeout(chSheet,350);else setTimeout(tourAuto,APP?2600:1200)};
   e.addEventListener('pointerdown',go);addEventListener('keydown',function k(ev){if(!e.hidden&&(ev.code==='Space'||ev.code==='Enter')){ev.preventDefault();go();removeEventListener('keydown',k)}})}
 addEventListener('pointerdown',()=>SFX.wake(),true);addEventListener('focus',()=>SFX.wake());addEventListener('pageshow',()=>SFX.wake());addEventListener('nativewake',()=>{SFX.wake();setTimeout(()=>SFX.wake(),600)});
 
