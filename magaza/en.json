@@ -1,0 +1,14 @@
+{
+ "name": "44: One Tap",
+ "subtitle": "One-tap trip across Türkiye",
+ "promotionalText": "New: 44 Radio! Listen to calm, heartfelt, upbeat and arabesque tunes while you play. Beat your record in Stone, Road and Ring, and visit all 81 provinces of Türkiye.",
+ "keywords": "jump,one tap,tap,reflex,arcade,ball,ring,road,hop,casual,turkey,radio,apricot,record",
+ "supportUrl": "https://yaylacieyyup-web.github.io/",
+ "marketingUrl": "https://yaylacieyyup-web.github.io/tek-dokunus/",
+ "privacyPolicyUrl": "https://yaylacieyyup-web.github.io/gizlilik.html",
+ "description": "One finger, three games. 44 is a calm but addictive reflex game you learn in seconds and play for hours.\n\nSTONE\nHold, then release. The longer you hold, the farther the ball jumps. Land right in the middle of the stone for bonus points!\n\nROAD\nEvery tap changes direction. Turn at the right moment on the zigzag road and don't fall off.\n\nRING\nTap to bounce the ball. Get it through the rings and keep your streak going.\n\nTOUR 81 PROVINCES\nIn Stone and Ring, your score takes you across Türkiye, province by province. Every province gets a newspaper headline, every region a new landscape. Finish all 81 and a world tour begins.\n\n44 RADIO\nInstrumental songs made just for the game: Calm, Heartfelt, Upbeat and Arabesque. Pick a mood and listen while you play. Music and sound effects have separate volume controls.\n\nBALLS AND STARS\nEvery point earns a star. Use your stars to unlock football, basketball, beach, billiard, watermelon balls and more.\n\nDAILY RACE AND LEADERBOARD\nEvery day everyone races on the same course. Pick a name and take your place on the leaderboard. Share your score card and challenge your friends.\n\nACCOUNT AND BACKUP\nSign in with Apple if you like, and your progress is backed up to the cloud. You can delete your account any time from inside the game.\n\nSUPPORT US\nThe game is free and stays free. If you enjoy it, the optional Supporter Pack gives you ad-free rewards, unlimited lives and a golden apricot ball, or you can simply buy us a tea.\n\nPlays offline. Ads are always optional: you only watch one when you want an extra life or a continue.\n\nThe game's text is in Turkish; the gameplay needs no words.\n\nBy M.E, Yaylacı Games.",
+ "iap": {
+  "com.yaylacigames.game44.destekci": ["Supporter Pack", "Ad-free rewards, unlimited lives, golden ball"],
+  "com.yaylacigames.game44.cay": ["Buy Us a Tea", "A small thank-you to the developers"]
+ }
+}

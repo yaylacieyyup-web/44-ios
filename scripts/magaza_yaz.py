@@ -237,3 +237,44 @@ def urunler(g):
         st = api('GET', f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state')
         print('DURUM', u['pid'], st)
     print('BITTI')
+
+
+# İngilizce (en-US) mağaza sayfası ve ürün adları. Sürüm metinleri yalnızca düzenlenebilir bir sürüm varken yazılabilir.
+def ingilizce(g):
+    api = g['api']; ROOT = g['ROOT']; aid = g['app']()['id']; L = 'en-US'
+    E = json.load(open(os.path.join(ROOT, 'magaza', 'en.json')))
+    rel = lambda t, i: {'data': {'type': t, 'id': i}}
+    # 1) ürünler
+    for pid, (ad, acik) in E['iap'].items():
+        ex = api('GET', f'/v1/apps/{aid}/inAppPurchasesV2?filter[productId]={pid}&limit=5')['data']
+        if not ex: print('?? urun yok', pid); continue
+        iid = ex[0]['id']; at = {'name': ad, 'description': acik}
+        cur = [l for l in api('GET', f'/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations')['data'] if l['attributes']['locale'] == L]
+        if cur: api('PATCH', f'/v1/inAppPurchaseLocalizations/{cur[0]["id"]}', {'data': {'type': 'inAppPurchaseLocalizations', 'id': cur[0]['id'], 'attributes': at}})
+        else: api('POST', '/v1/inAppPurchaseLocalizations', {'data': {'type': 'inAppPurchaseLocalizations', 'attributes': {'locale': L, **at}, 'relationships': {'inAppPurchaseV2': rel('inAppPurchases', iid)}}})
+        print('OK urun ingilizce', pid)
+    # 2) uygulama adı + alt başlık (düzenlenebilir appInfo gerekir)
+    infos = [i for i in api('GET', f'/v1/apps/{aid}/appInfos')['data'] if i['attributes'].get('appStoreState', i['attributes'].get('state')) in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')]
+    if not infos:
+        print('BEKLE: duzenlenebilir surum yok (1.2 incelemede). Ad/alt baslik/aciklama yeni surum acilinca yazilacak.')
+    else:
+        iid = infos[0]['id']; at = {'name': E['name'], 'subtitle': E['subtitle'], 'privacyPolicyUrl': E['privacyPolicyUrl']}
+        cur = [l for l in api('GET', f'/v1/appInfos/{iid}/appInfoLocalizations')['data'] if l['attributes']['locale'] == L]
+        if cur: r = api('PATCH', f'/v1/appInfoLocalizations/{cur[0]["id"]}', {'data': {'type': 'appInfoLocalizations', 'id': cur[0]['id'], 'attributes': at}}, soft=True)
+        else: r = api('POST', '/v1/appInfoLocalizations', {'data': {'type': 'appInfoLocalizations', 'attributes': {'locale': L, **at}, 'relationships': {'appInfo': rel('appInfos', iid)}}}, soft=True)
+        if r is None:  # ad alınmışsa Türkçe adla dene
+            tr = [l for l in api('GET', f'/v1/appInfos/{iid}/appInfoLocalizations')['data'] if l['attributes']['locale'] == 'tr'][0]['attributes']['name']
+            at['name'] = tr
+            cur = [l for l in api('GET', f'/v1/appInfos/{iid}/appInfoLocalizations')['data'] if l['attributes']['locale'] == L]
+            if cur: api('PATCH', f'/v1/appInfoLocalizations/{cur[0]["id"]}', {'data': {'type': 'appInfoLocalizations', 'id': cur[0]['id'], 'attributes': at}})
+            else: api('POST', '/v1/appInfoLocalizations', {'data': {'type': 'appInfoLocalizations', 'attributes': {'locale': L, **at}, 'relationships': {'appInfo': rel('appInfos', iid)}}})
+        print('OK ad+altbaslik', at['name'])
+    # 3) sürüm metinleri
+    vs = [v for v in api('GET', f'/v1/apps/{aid}/appStoreVersions')['data'] if v['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')]
+    if vs:
+        vid = vs[0]['id']; at = {k: E[k] for k in ('description', 'keywords', 'promotionalText', 'supportUrl', 'marketingUrl')}
+        cur = [l for l in api('GET', f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations')['data'] if l['attributes']['locale'] == L]
+        if cur: api('PATCH', f'/v1/appStoreVersionLocalizations/{cur[0]["id"]}', {'data': {'type': 'appStoreVersionLocalizations', 'id': cur[0]['id'], 'attributes': at}})
+        else: api('POST', '/v1/appStoreVersionLocalizations', {'data': {'type': 'appStoreVersionLocalizations', 'attributes': {'locale': L, **at}, 'relationships': {'appStoreVersion': rel('appStoreVersions', vid)}}})
+        print('OK surum metinleri', vs[0]['attributes']['versionString'])
+    print('BITTI')
