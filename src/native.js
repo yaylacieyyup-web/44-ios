@@ -2,6 +2,7 @@
 // Kimlikler derlemede ios-config.json'dan gelir (__REWARD_ID__, __AD_TEST__).
 import { Capacitor } from '@capacitor/core';
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
+import { InAppReview } from '@capacitor-community/in-app-review';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 
 const REWARD_ID = __REWARD_ID__;
@@ -130,6 +131,7 @@ if (Capacitor.isNativePlatform()) {
     show,
     apple,
     prep: () => { load(); },
+    review: () => InAppReview.requestReview().catch(() => {}),
     privacy: async () => { await init(); await AdMob.showPrivacyOptionsForm(); },
   };
   // izin pencereleri oyuncu menüye geçince (prep) ya da ilk reklamda çıkar
