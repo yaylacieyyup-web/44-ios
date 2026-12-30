@@ -1,0 +1,31 @@
+name: 44 panosu
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: panel
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Önceki veriyi al
+        run: git fetch origin panel-veri && git show origin/panel-veri:panel.json > /tmp/panel.json || echo '{}' > /tmp/panel.json
+      - env:
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/k.p8"
+          KEY_PATH="$RUNNER_TEMP/k.p8" python3 scripts/panel.py /tmp/panel.json; c=$?
+          rm -f "$RUNNER_TEMP/k.p8"; exit $c
+      - name: Veriyi panel-veri dalına yaz
+        run: |
+          cd "$RUNNER_TEMP" && rm -rf pv && mkdir pv && cd pv && git init -q && git checkout -q -b panel-veri
+          cp /tmp/panel.json panel.json
+          git add panel.json && git -c user.name=panel -c user.email=panel@users.noreply.github.com commit -qm "panel verisi"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" panel-veri
