@@ -39,7 +39,7 @@ try:
     old = json.load(open(OUT))
 except Exception:
     pass
-res = {'guncel': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), 'durum': '', 'gun': old.get('gun', {}), 'ulke': old.get('ulke', {}), 'kaynak': old.get('kaynak', {})}
+res = {'guncel': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), 'durum': '', 'gun': old.get('gun', {}), 'ulke': old.get('ulke', {}), 'kaynak': old.get('kaynak', {}), 'src': old.get('src', {}), 'seg': old.get('seg', [])}
 
 aid = api('GET', '/v1/apps?filter[bundleId]=' + BUNDLE)['data'][0]['id']
 reqs = all_pages(f'/v1/apps/{aid}/analyticsReportRequests')
@@ -50,52 +50,66 @@ if not ongoing:
     print('Apple\'dan sürekli rapor istendi', r and r['data']['id'])
     res['durum'] = 'Apple raporları hazırlıyor (ilk veriler 1-2 gün içinde gelir).'
     json.dump(res, open(OUT, 'w'), ensure_ascii=False, indent=1); sys.exit(0)
-rid = ongoing[0]['id']
+rids = [ongoing[0]['id']]
+snap = [r for r in reqs if r['attributes'].get('accessType') == 'ONE_TIME_SNAPSHOT']
+if not snap:
+    r = api('POST', '/v1/analyticsReportRequests', {'data': {'type': 'analyticsReportRequests', 'attributes': {'accessType': 'ONE_TIME_SNAPSHOT'},
+                                                          'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})
+    print('Geçmiş veriler için tek seferlik rapor istendi', r and r['data']['id'])
+else:
+    rids.append(snap[0]['id'])
 
 WANT = {'App Downloads Standard': 'indir', 'App Store Discovery and Engagement Standard': 'kesif', 'App Sessions Standard': 'oturum'}
-gun = defaultdict(lambda: defaultdict(int))
-for k, v in res['gun'].items():
-    gun[k].update(v)
-ulke = defaultdict(int, res['ulke']); kaynak = defaultdict(int, res['kaynak'])
+# her rapor isteği (sürekli + geçmiş) ayrı tutulur; aynı gün iki kaynakta varsa büyük olanı alınır (çift sayım olmaz)
+src = old.get('src', {})
 seen = set(old.get('seg', []))
 newseen = set(seen)
 found = 0
-for rep in all_pages(f'/v1/analyticsReportRequests/{rid}/reports'):
-    name = rep['attributes'].get('name')
-    if name not in WANT: continue
-    kind = WANT[name]
-    for inst in all_pages(f'/v1/analyticsReports/{rep["id"]}/instances?filter[granularity]=DAILY'):
-        for seg in all_pages(f'/v1/analyticsReportInstances/{inst["id"]}/segments'):
-            if seg['id'] in seen: continue
-            url = seg['attributes'].get('url')
-            if not url: continue
-            raw = requests.get(url).content
-            try: raw = gzip.decompress(raw)
-            except Exception: pass
-            rows = csv.DictReader(io.StringIO(raw.decode('utf-8', 'replace')), delimiter='\t')
-            for row in rows:
-                d = (row.get('Date') or '').replace('-', '')
-                if not d: continue
-                found += 1
-                c = int(float(row.get('Counts') or 0))
-                if kind == 'indir':
-                    t = (row.get('Download Type') or '').lower()
-                    key = 'ilk' if 'first' in t else 'yeniden' if 'redownload' in t else 'diger'
-                    gun[d][key] += c
-                    if key == 'ilk':
-                        ulke[row.get('Territory') or '?'] += c
-                        kaynak[row.get('Source Type') or '?'] += c
-                elif kind == 'kesif':
-                    ev = (row.get('Event') or '').lower()
-                    if 'page view' in ev: gun[d]['sayfa'] += c
-                    elif 'impression' in ev: gun[d]['gosterim'] += c
-                elif kind == 'oturum':
-                    gun[d]['oturum'] += int(float(row.get('Sessions') or 0))
-            newseen.add(seg['id'])
-res['gun'] = {k: dict(v) for k, v in sorted(gun.items())[-120:]}
-res['ulke'] = dict(sorted(ulke.items(), key=lambda x: -x[1])[:15])
-res['kaynak'] = dict(sorted(kaynak.items(), key=lambda x: -x[1])[:8])
-res['seg'] = sorted(newseen)[-3000:]
+for rid in rids:
+    S = src.setdefault(rid, {'gun': {}, 'ulke': {}, 'kaynak': {}})
+    for rep in all_pages(f'/v1/analyticsReportRequests/{rid}/reports'):
+        name = rep['attributes'].get('name')
+        if name not in WANT: continue
+        kind = WANT[name]
+        for inst in all_pages(f'/v1/analyticsReports/{rep["id"]}/instances?filter[granularity]=DAILY'):
+            for seg in all_pages(f'/v1/analyticsReportInstances/{inst["id"]}/segments'):
+                if seg['id'] in seen: continue
+                url = seg['attributes'].get('url')
+                if not url: continue
+                raw = requests.get(url).content
+                try: raw = gzip.decompress(raw)
+                except Exception: pass
+                for row in csv.DictReader(io.StringIO(raw.decode('utf-8', 'replace')), delimiter='\t'):
+                    d = (row.get('Date') or '').replace('-', '')
+                    if not d: continue
+                    found += 1
+                    g = S['gun'].setdefault(d, {})
+                    add = lambda k, n: g.__setitem__(k, g.get(k, 0) + n)
+                    c = int(float(row.get('Counts') or 0))
+                    if kind == 'indir':
+                        t = (row.get('Download Type') or '').lower()
+                        key = 'ilk' if 'first' in t else 'yeniden' if 'redownload' in t else 'diger'
+                        add(key, c)
+                        if key == 'ilk':
+                            u = row.get('Territory') or '?'; S['ulke'][u] = S['ulke'].get(u, 0) + c
+                            k = row.get('Source Type') or '?'; S['kaynak'][k] = S['kaynak'].get(k, 0) + c
+                    elif kind == 'kesif':
+                        ev = (row.get('Event') or '').lower()
+                        if 'page view' in ev: add('sayfa', c)
+                        elif 'impression' in ev: add('gosterim', c)
+                    elif kind == 'oturum':
+                        add('oturum', int(float(row.get('Sessions') or 0)))
+                newseen.add(seg['id'])
+gun = defaultdict(dict)
+for S in src.values():
+    for d, v in S['gun'].items():
+        for k, n in v.items(): gun[d][k] = max(gun[d].get(k, 0), n)
+top = lambda key: max((S[key] for S in src.values()), key=lambda m: sum(m.values()), default={})
+res['gun'] = dict(sorted(gun.items())[-400:])
+res['ulke'] = dict(sorted(top('ulke').items(), key=lambda x: -x[1])[:15])
+res['kaynak'] = dict(sorted(top('kaynak').items(), key=lambda x: -x[1])[:8])
+res['src'] = src
+res['seg'] = sorted(newseen)[-5000:]
 res['durum'] = '' if res['gun'] else 'Apple raporları hazırlıyor (ilk veriler 1-2 gün içinde gelir).'
 print('satir', found, 'gun', len(res['gun']))
 json.dump(res, open(OUT, 'w'), ensure_ascii=False, indent=1)
