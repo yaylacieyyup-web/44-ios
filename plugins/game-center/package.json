@@ -1,0 +1,8 @@
+{
+  "name": "yaylaci-game-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "44 için küçük Game Center köprüsü (giriş, skor gönderme, sıralama ekranı)",
+  "files": ["ios/Sources", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } }
+}

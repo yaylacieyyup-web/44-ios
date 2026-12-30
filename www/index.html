@@ -241,6 +241,8 @@ body.night #score,body.night #hint,body.night #pop{color:#f4efe4}body.night #pop
 #lbL li{display:flex;gap:10px;padding:9px 12px;border-radius:12px;align-items:center;font-size:15px}
 #lbL li:nth-child(odd){background:#f1edf8}#lbL li.me{background:#fff0c4}
 #lbL i{width:26px;font-style:normal;font-weight:700;opacity:.55}#lbL span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbL b{font-variant-numeric:tabular-nums}
+#lbR{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:8px 0 2px;padding:11px 14px;border-radius:14px;background:#2b2840;color:#fff}#lbR[hidden]{display:none}#lbR span{font-size:14px;opacity:.8}#lbR b{font-size:20px;margin-left:auto}#lbR small{flex-basis:100%;font-size:12.5px;opacity:.7}
+.gcb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;min-height:48px;border:0;border-radius:24px;background:#ece7f5;color:var(--ink);font:600 16px Rubik,sans-serif;cursor:pointer}.gcb:disabled{opacity:.5}
 #lbM{font-size:13px;opacity:.6;margin:6px 2px 0;text-align:center}
 .chb{text-align:center;padding:6px 4px 4px}.chb .big{font:400 64px/1 Anton,Impact,sans-serif;margin:8px 0}.chb p{margin:6px 0;font-size:16px}
 .chb button,#supBar{display:flex;align-items:center;gap:8px;width:calc(100% - 8px);margin:4px 4px 12px;padding:9px 14px;border:1.5px solid #f5c66b;border-radius:16px;background:linear-gradient(90deg,#fff4d6,#ffe7b0);color:var(--ink);font:600 14px Rubik,sans-serif;cursor:pointer;text-align:left;box-shadow:0 4px 12px -6px rgba(200,130,0,.45)}
@@ -1375,7 +1377,7 @@ function supBoot(){supBar();if(!window.NativePay)return;supPrices();NativePay.ow
 const jtx=n=>n+' '+(G&&G.id==='yol'?'dönüş':'zıplama');
 function record(k){const sc=S.score;PRO.tut[k]=1;PRO.jt+=S.j||0;S.tut=false;const was=SKIN_IDS.filter(owned);const earn=Math.max(0,sc-(S.from||0));PRO.st+=earn;const nb=SKIN_IDS.filter(i=>owned(i)&&!was.includes(i));
   if(S.daily){const d=today();if(PRO.day.d!==d)PRO.day={d};if(sc>(PRO.day[k]||0))PRO.day[k]=sc}
-  saveP();if(sc>0){lbAdd(k+'_all',sc);if(S.daily)lbAdd(k+'_'+today(),sc);lbSync().catch(()=>{})}
+  saveP();if(sc>0){lbAdd(k+'_all',sc);if(S.daily)lbAdd(k+'_'+today(),sc);lbSync().catch(()=>{})}gcBoot();if(sc>0&&window.NativeGC)NativeGC.submit(k,sc)
   let m=earn>0?'+'+earn+' ★':'';if(nb.length)m+=' · Yeni top: '+SKINS[nb[nb.length-1]].ad;return m}
 function kisa(n){return n<1e4?n.toLocaleString('tr'):n<1e6?(Math.floor(n/100)/10).toLocaleString('tr')+'B':(Math.floor(n/1e5)/10).toLocaleString('tr')+'M'}
 function homeUI(){supBar();$('b-yz').querySelector('span').textContent=kisa(PRO.st||0);for(const k in games){const sm=$('c-'+k).querySelector('small');
@@ -1435,6 +1437,11 @@ const FB={k:'AIzaSyAgTBejtLpjO80UCtuUvpU1LvuKdVIT5cw',p:'copstik-5972e',a:null,
   try{localStorage.setItem('tek3d-fb',JSON.stringify(a))}catch(e){}return this.a=a},
  async put(b,s){const a=await this.auth(),r=await fetch(this.url('tdlb/'+b+'/s/'+a.u),{method:'PATCH',headers:{'content-type':'application/json',authorization:'Bearer '+a.id},
    body:JSON.stringify({fields:{ad:{stringValue:nick()},s:{integerValue:String(s)},ts:{integerValue:String(Date.now())}}})});if(!r.ok)throw Error('put '+r.status)},
+ async cnt(b,gt){const q={from:[{collectionId:'s'}]};if(gt!=null)q.where={fieldFilter:{field:{fieldPath:'s'},op:'GREATER_THAN',value:{integerValue:String(gt)}}};
+  const r=await fetch(this.url('tdlb/'+b+':runAggregationQuery'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:q,aggregations:[{alias:'n',count:{}}]}})});
+  if(!r.ok)throw Error('c '+r.status);const j=await r.json();return+(j[0]?.result?.aggregateFields?.n?.integerValue||0)},
+ async rank(b){const a=await this.auth(),r=await fetch(this.url('tdlb/'+b+'/s/'+a.u));if(r.status===404)return null;if(!r.ok)throw Error('r '+r.status);
+  const s=+((await r.json()).fields?.s?.integerValue||0);const[up,all]=await Promise.all([this.cnt(b,s),this.cnt(b)]);return{s,r:up+1,n:all}},
  async top(b){const r=await fetch(this.url('tdlb/'+b+':runQuery'),{method:'POST',headers:{'content-type':'application/json'},
    body:JSON.stringify({structuredQuery:{from:[{collectionId:'s'}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:25}})});
   if(!r.ok)throw Error('q '+r.status);return(await r.json()).filter(d=>d.document).map(d=>({u:d.document.name.split('/').pop(),ad:d.document.fields.ad?.stringValue||'Oyuncu',s:+(d.document.fields.s?.integerValue||0)}))}};
@@ -1464,6 +1471,7 @@ function welSheet(next){const apl=window.NativeAd&&NativeAd.apple;
  const w=b.querySelector('#wApl');if(w)w.addEventListener('click',async()=>{w.disabled=true;$('wEr').textContent='';try{const sw=await ACC.apple();if(sw){toast('Giriş yapıldı, ilerlemen yüklendi ✓',1600);shOn=null;shut();setTimeout(()=>location.reload(),700)}else{toast('Hesabın bağlandı ✓',1600);shut()}}catch(e){$('wEr').textContent=ACC.msg(e);w.disabled=false}})}
 $('nmD').addEventListener('pointerdown',e=>{if(e.target.id==='nmD'&&!$('nmD').classList.contains('wel')){blockTap(400);nmCb=null;nmClose()}});
 
+let gcT=0;function gcBoot(){if(!window.NativeGC||gcT)return;gcT=1;NativeGC.signIn().then(ok=>{if(!ok){gcT=0;return}for(const k in games)if(best[k]>0)NativeGC.submit(k,best[k])})}
 function lbAdd(b,s){if(s>(PRO.lb[b]||0)&&s>(PRO.lbq[b]||0)){PRO.lbq[b]=s;saveP()}}
 let lbBusy=null;
 function lbSync(){if(lbBusy)return lbBusy;if(navigator.onLine===false||(FB.fail&&Date.now()-FB.fail<3e5))return Promise.resolve();
@@ -1541,7 +1549,8 @@ function setSheet(){const em=ACC.em();
   on('aDel',async()=>{if(!confirm('Hesabın ve buluttaki yedeğin kalıcı olarak silinecek. Emin misin?'))return;await ACC.del();toast('Hesabın silindi',1800);setSheet()});
   const pv=$('aPriv');if(pv)pv.addEventListener('click',()=>NativeAd.privacy().catch(()=>{}))}
 let lbG='tas',lbP='day';
-function lbSheet(){sheet('Sıralama','<div class="nick"><span>Adın: <b id="nkV"></b></span><button class="lnk" id="nkE">✏️ Değiştir</button></div><div class="seg full" id="lbG">'+Object.keys(games).map(k=>'<button data-k="'+k+'">'+NAME[k]+'</button>').join('')+'</div><div class="seg full" id="lbP"><button data-k="day">Bugün</button><button data-k="all">Tüm zamanlar</button></div><ol id="lbL"></ol><p id="lbM"></p>');
+function lbSheet(){sheet('Sıralama','<div class="nick"><span>Adın: <b id="nkV"></b></span><button class="lnk" id="nkE">✏️ Değiştir</button></div><div class="seg full" id="lbG">'+Object.keys(games).map(k=>'<button data-k="'+k+'">'+NAME[k]+'</button>').join('')+'</div><div class="seg full" id="lbP"><button data-k="day">Bugün</button><button data-k="all">Tüm zamanlar</button></div><ol id="lbL"></ol><div id="lbR" hidden></div><p id="lbM"></p>'+(window.NativeGC?'<button class="gcb" id="lbGC"><span>🎮</span> Game Center sıralaması</button>':''));
+  const gcb=$('lbGC');if(gcb)gcb.addEventListener('click',async()=>{gcb.disabled=true;const ok=await NativeGC.show(lbG);gcb.disabled=false;if(!ok)toast('Game Center\'a girilemedi. iPhone Ayarlar › Game Center\'dan giriş yapabilirsin.',2600)});gcBoot();
   $('nkV').textContent=nick();$('nkE').addEventListener('click',()=>nmOpen(()=>{if($('nkV')){$('nkV').textContent=nick();load()}}));
   if(!PRO.ad&&!PRO.nmAsk){PRO.nmAsk=1;saveP();setTimeout(()=>nmOpen(()=>{if($('nkV')){$('nkV').textContent=nick();load()}}),350)}
   const segs=()=>{for(const x of $('lbG').children)x.setAttribute('aria-pressed',x.dataset.k===lbG);for(const x of $('lbP').children)x.setAttribute('aria-pressed',x.dataset.k===lbP)};
@@ -1551,6 +1560,7 @@ function lbSheet(){sheet('Sıralama','<div class="nick"><span>Adın: <b id="nkV"
   async function load(){const my=++tok,L=$('lbL'),M=$('lbM');if(!L)return;L.innerHTML='';M.textContent='Yükleniyor…';const bd=lbG+'_'+(lbP==='day'?today():'all');
     try{await lbSync().catch(()=>{});const rows=await FB.top(bd);if(my!==tok||!$('lbL'))return;
       rows.forEach((r,i)=>{const li=document.createElement('li');if(FB.a&&r.u===FB.a.u)li.className='me';li.innerHTML='<i>'+(i+1)+'</i><span></span><b>'+r.s+'</b>';li.querySelector('span').textContent=r.ad+(li.className==='me'&&PRO.dp?' 💛':'');L.appendChild(li)});
+      const RR=$('lbR');RR.hidden=true;FB.rank(bd).then(k=>{if(my!==tok||!$('lbR'))return;RR.hidden=false;RR.innerHTML=k?'<span>Senin sıran</span><b>'+k.r.toLocaleString('tr')+'.</b><small>'+k.n.toLocaleString('tr')+' oyuncu arasında · skorun '+k.s+'</small>':'<span>Senin sıran</span><small>Bu listede henüz skorun yok. Bir oyun oyna, sen de gir!</small>'}).catch(()=>{});
       M.textContent=rows.length?(lbP==='day'?'Günün yarışı: bugün herkes aynı parkurda.':'Bütün zamanların en iyileri.'):(lbP==='day'?'Bugün henüz kimse yok. Günün yarışında oyna, ilk sen ol!':'Henüz skor yok. İlk sen ol!')}
     catch(e){if(my!==tok)return;M.textContent='Sıralamaya şu an ulaşılamıyor. Skorların cihazında duruyor, bağlantı gelince gönderilecek.'}}
   segs();load()}
@@ -1662,7 +1672,7 @@ function brand(next){const e=$('brand'),t0=performance.now();let heard=false,don
     end()})}
 function intro(){const e=$('intro'),h=e.querySelector('h1');e.hidden=false;
   if(APP){MUS.hold=false;SFX.init();MUS.play()}
-  const go=()=>{if(e.classList.contains('out'))return;blockTap(650);if(window.NativeAd&&NativeAd.prep)setTimeout(()=>NativeAd.prep(),900);setTimeout(supBoot,2500);MUS.hold=false;SFX.init();MUS.play();SFX.morph();e.classList.add('out');setTimeout(()=>e.hidden=true,520);const nx=()=>{if(CH.on)setTimeout(chSheet,350);else setTimeout(tourAuto,APP?1400:900)};if(isNew())setTimeout(()=>welcome(nx),450);else nx()};
+  const go=()=>{if(e.classList.contains('out'))return;blockTap(650);if(window.NativeAd&&NativeAd.prep)setTimeout(()=>NativeAd.prep(),900);setTimeout(supBoot,2500);MUS.hold=false;SFX.init();MUS.play();SFX.morph();e.classList.add('out');setTimeout(()=>e.hidden=true,520);const nw=isNew(),nx=()=>{if(CH.on)setTimeout(chSheet,350);else setTimeout(tourAuto,APP?1400:900);if(!nw)setTimeout(gcBoot,4000)};if(nw)setTimeout(()=>welcome(nx),450);else nx()};
   e.addEventListener('pointerdown',go);addEventListener('keydown',function k(ev){if(!e.hidden&&(ev.code==='Space'||ev.code==='Enter')){ev.preventDefault();go();removeEventListener('keydown',k)}})}
 addEventListener('pointerdown',()=>SFX.wake(),true);addEventListener('focus',()=>SFX.wake());addEventListener('pageshow',()=>SFX.wake());addEventListener('nativewake',()=>{SFX.wake();setTimeout(()=>SFX.wake(),600)});
 

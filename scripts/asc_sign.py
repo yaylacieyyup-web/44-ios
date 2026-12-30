@@ -60,6 +60,14 @@ def bundle_id():
             'capabilityType': 'APPLE_ID_AUTH', 'settings': [{'key': 'APPLE_ID_AUTH_APP_CONSENT',
                                                             'options': [{'key': 'PRIMARY_APP_CONSENT'}]}]},
             'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': b['id']}}}}})
+    if not any(c['attributes'].get('capabilityType') == 'GAME_CENTER' for c in caps):
+        print('Game Center yetkisi aciliyor')
+        try:
+            api('POST', '/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities', 'attributes': {
+                'capabilityType': 'GAME_CENTER'},
+                'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': b['id']}}}}})
+        except Exception as e:
+            print('Game Center yetkisi acilamadi (zaten acik olabilir):', e)
     return b
 
 

@@ -1,6 +1,6 @@
 // Uygulama köprüsü: oyunun AD.show() çağrısını gerçek AdMob ödüllü reklamına bağlar.
 // Kimlikler derlemede ios-config.json'dan gelir (__REWARD_ID__, __AD_TEST__).
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { InAppReview } from '@capacitor-community/in-app-review';
 import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
@@ -156,6 +156,18 @@ function audioPlayback() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) a.pause(); else kick(); });
 }
 
+// Game Center: sessizce bağlanır, skorları gönderir, Apple'ın sıralama ekranını açar
+const GameCenter = registerPlugin('GameCenter');
+const GC = {
+  on: false, name: '', sp: null,
+  signIn() {
+    if (!this.sp) this.sp = GameCenter.signIn().then(r => { this.on = !!r.authenticated; this.name = r.name || ''; if (!this.on) this.sp = null; return this.on; }).catch(() => { this.sp = null; return false; });
+    return this.sp;
+  },
+  async submit(game, score) { if (!this.on || !(score > 0)) return false; try { return (await GameCenter.submitScore({ id: 'com.yaylacigames.game44.' + game, score: Math.floor(score) })).sent; } catch (e) { return false; } },
+  async show(game) { if (!this.on && !(await this.signIn())) return false; try { return (await GameCenter.showLeaderboard({ id: game ? 'com.yaylacigames.game44.' + game : '' })).shown; } catch (e) { return false; } },
+};
+
 if (Capacitor.isNativePlatform()) {
   audioPlayback();
   window.NativePay = Pay;
@@ -167,4 +179,5 @@ if (Capacitor.isNativePlatform()) {
     privacy: async () => { await init(); await AdMob.showPrivacyOptionsForm(); },
   };
   // izin pencereleri oyuncu menüye geçince (prep) ya da ilk reklamda çıkar
+  window.NativeGC = GC;
 }

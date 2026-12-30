@@ -278,3 +278,40 @@ def ingilizce(g):
         else: api('POST', '/v1/appStoreVersionLocalizations', {'data': {'type': 'appStoreVersionLocalizations', 'attributes': {'locale': L, **at}, 'relationships': {'appStoreVersion': rel('appStoreVersions', vid)}}})
         print('OK surum metinleri', vs[0]['attributes']['versionString'])
     print('BITTI')
+
+
+GC_BOARDS = [('tas', 'Taş', 'Stone'), ('yol', 'Yol', 'Road'), ('halka', 'Halka', 'Ring')]
+
+
+def gamecenter(g):
+    """Game Center'ı açar ve her oyun için 'en iyi skor' sıralaması kurar (tr + en). Tekrar çalıştırmak güvenlidir."""
+    api = g['api']; a = g['app'](); aid = a['id']
+    rel = lambda t, i: {'data': {'type': t, 'id': i}}
+    d = api('GET', f'/v1/apps/{aid}/gameCenterDetail', soft=True)
+    if d and d.get('data'):
+        did = d['data']['id']; print('Game Center zaten acik', did)
+    else:
+        did = api('POST', '/v1/gameCenterDetails', {'data': {'type': 'gameCenterDetails', 'relationships': {'app': rel('apps', aid)}}})['data']['id']
+        print('OK Game Center acildi', did)
+    have = {}
+    for lb in api('GET', f'/v1/gameCenterDetails/{did}/gameCenterLeaderboards?limit=50')['data']:
+        have[lb['attributes']['vendorIdentifier']] = lb['id']
+    for k, tr, en in GC_BOARDS:
+        vid = 'com.yaylacigames.game44.' + k
+        if vid in have:
+            lid = have[vid]; print('var', vid)
+        else:
+            lid = api('POST', '/v1/gameCenterLeaderboards', {'data': {'type': 'gameCenterLeaderboards', 'attributes': {
+                'referenceName': '44 ' + tr, 'vendorIdentifier': vid, 'defaultFormatter': 'INTEGER',
+                'submissionType': 'BEST_SCORE', 'scoreSortType': 'DESC', 'scoreRangeStart': '0', 'scoreRangeEnd': '1000000'},
+                'relationships': {'gameCenterDetail': rel('gameCenterDetails', did)}}})['data']['id']
+            print('OK siralama', vid, lid)
+        locs = {l['attributes']['locale'] for l in api('GET', f'/v1/gameCenterLeaderboards/{lid}/localizations')['data']}
+        for loc, name, suf in (('tr', tr, ' puan'), ('en-US', en, ' pts')):
+            if loc in locs:
+                continue
+            api('POST', '/v1/gameCenterLeaderboardLocalizations', {'data': {'type': 'gameCenterLeaderboardLocalizations', 'attributes': {
+                'locale': loc, 'name': name, 'formatterSuffix': suf, 'formatterSuffixSingular': suf},
+                'relationships': {'gameCenterLeaderboard': rel('gameCenterLeaderboards', lid)}}}, soft=True)
+            print('OK dil', vid, loc)
+    print('Game Center hazir')

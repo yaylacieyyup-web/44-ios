@@ -29,7 +29,7 @@ d['NSUserTrackingUsageDescription'] = ('Bu izin, sana daha ilgili reklamlar gös
 d['SKAdNetworkItems'] = [{'SKAdNetworkIdentifier': 'cstr6suwn9.skadnetwork'}]
 plistlib.dump(d, open(p, 'wb'))
 
-plistlib.dump({'com.apple.developer.applesignin': ['Default']}, open(os.path.join(app, 'App.entitlements'), 'wb'))
+plistlib.dump({'com.apple.developer.applesignin': ['Default'], 'com.apple.developer.game-center': True}, open(os.path.join(app, 'App.entitlements'), 'wb'))
 
 pb = os.path.join(R, 'ios', 'App', 'App.xcodeproj', 'project.pbxproj')
 s = open(pb).read()
