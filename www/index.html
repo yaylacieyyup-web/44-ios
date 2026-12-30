@@ -1293,6 +1293,7 @@ function useLife(){if(PRO.dp)return 0;const c=lifeCost();PRO.gp=(PRO.gp|0)+1;if(
   if(effL()>=LMAX)PRO.lt=Date.now();
   if(c<1){if(PRO.hf){PRO.lf=Math.max(0,PRO.lf-1);PRO.hf=0}else PRO.hf=1}else{PRO.lf=Math.max(0,PRO.lf-1);if(!PRO.lf)PRO.hf=0}
   saveP();lifeUI();return c}
+function fillLives(){lives();PRO.lf=LMAX;PRO.hf=0;PRO.lt=Date.now();saveP();lifeUI()}
 function addLife(){lives();PRO.lf=Math.min(LMAX,PRO.lf+1);if(PRO.lf>=LMAX){PRO.hf=0;PRO.lt=Date.now()}saveP();lifeUI()}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const hearts=n=>'<span class="hrt">'+Array.from({length:LMAX},(_,i)=>'<i class="'+(i<Math.floor(n)?'on':i<n?'half':'')+'">♥</i>').join('')+'</span>';
@@ -1301,9 +1302,9 @@ function lifeUI(){const n=effL(),t=n<LMAX?mmss(PRO.lt+LREG-Date.now()):'',b=$('b
 setInterval(lifeUI,1000);
 function gate(fn){if(lives()>0)fn();else noLife(fn)}
 function noLife(fn){const n=effL(),full=n>=LMAX;
-  const b=sheet(n?'Canların':'Canın bitti','<div class="chb">'+hearts(n)+'<p>'+(full?'Canların dolu, iyi oyunlar!':'Yeni can <b id="lvT">'+mmss(PRO.lt+LREG-Date.now())+'</b> sonra dolar.')+'</p>'+(full?'':'<button class="shbtn" id="adLife">▶ Reklam izle, 1 can kazan</button>')+(window.NativePay?'<button class="lnk sup" id="lvSup">💛 Destekçi ol, canların sınırsız olsun</button>':'')+'<p class="lvn">'+(lifeCost()<1?'🎁 Yeni oyuncu hediyesi: şimdilik her oyun '+(lifeCost()?'yarım can':'bedava')+'. ':'Her oyun 1 can harcar. ')+'Canlar 20 dakikada bir dolar, en fazla '+LMAX+'.</p></div>');
+  const b=sheet(n?'Canların':'Canın bitti','<div class="chb">'+hearts(n)+'<p>'+(full?'Canların dolu, iyi oyunlar!':'Yeni can <b id="lvT">'+mmss(PRO.lt+LREG-Date.now())+'</b> sonra dolar.')+'</p>'+(full?'':'<button class="shbtn" id="adLife">▶ Reklam izle, '+LMAX+' canın birden dolsun</button>')+(window.NativePay?'<button class="lnk sup" id="lvSup">💛 Destekçi ol, canların sınırsız olsun</button>':'')+'<p class="lvn">'+(lifeCost()<1?'🎁 Yeni oyuncu hediyesi: şimdilik her oyun '+(lifeCost()?'yarım can':'bedava')+'. ':'Her oyun 1 can harcar. ')+'Canlar 20 dakikada bir dolar, en fazla '+LMAX+'.</p></div>');
   const ls=$('lvSup');if(ls)ls.addEventListener('click',()=>{shut();setTimeout(supSheet,60)});
-  const a=$('adLife');if(a)a.addEventListener('click',()=>{a.disabled=true;AD.show('can').then(ok=>{if(!ok){a.disabled=false;return}addLife();toast('+1 can ♥',1400);shut();if(fn)fn()})})}
+  const a=$('adLife');if(a)a.addEventListener('click',()=>{a.disabled=true;AD.show('can').then(ok=>{if(!ok){a.disabled=false;return}fillLives();toast('Canların doldu! ♥♥♥♥♥',1600);shut();if(fn)fn()})})}
 /* reklam: şimdilik test ekranı; reklam hesabı bağlanınca burası gerçek ödüllü reklamı çağıracak */
 const AD={busy:false,show(kind){if(PRO.dp){toast('💛 Destekçi: reklamsız',1200);return Promise.resolve(true)}if(this.busy)return Promise.resolve(false);this.busy=true;
   if(window.NativeAd){const c=SFX.ctx;MUS.duck(0);if(c&&c.state==='running')c.suspend().catch(()=>{});
@@ -1692,7 +1693,7 @@ const TOUR_S=[
  ['.covers','🎮 Oyunlar','Taş, Yol ve Halka. Birine dokun, oyun başlasın. Hepsi tek parmakla oynanır: basılı tut, bırak.'],
  ['.seg','🗓️ Serbest / Günün yarışı','Serbest: her seferinde yeni parkur. Günün yarışı: bugün herkes aynı parkurda yarışır.'],
  ['#b-yz','★ Yıldızların','Oyunda aldığın her puan bir yıldız kazandırır. Dokununca yıldızlarınla açabileceğin topları görürsün.'],
- ['#b-can','♥ Canların','Her oyun 1 can harcar. Yeni başlayanlara hediye: ilk 3 oyun bedava, sonra bir süre her oyun yarım can. Canlar 20 dakikada bir dolar.'],
+ ['#b-can','♥ Canların','Her oyun 1 can harcar. Yeni başlayanlara hediye: ilk 3 oyun bedava, sonra bir süre her oyun yarım can. Canlar 20 dakikada bir dolar; reklam izlersen hepsi birden dolar.'],
  ['#b-il','🗺️ İl koleksiyonu','Taş ve Halka\'da puanın arttıkça Türkiye\'nin 81 ilini gezersin, sonra dünya turu başlar.'],
  ['#b-top','⚽ Toplar','Yıldızlarınla yeni toplar açar, oyunda hangisini kullanacağını seçersin.'],
  ['#b-rad','📻 44 Radyo','Oynarken Sakin, Dertli, Hareketli ve Arabesk şarkılar dinle. Ses seviyesini buradan ayarlarsın.'],
