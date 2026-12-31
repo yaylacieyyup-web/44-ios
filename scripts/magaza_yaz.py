@@ -315,3 +315,23 @@ def gamecenter(g):
                 'relationships': {'gameCenterLeaderboard': rel('gameCenterLeaderboards', lid)}}}, soft=True)
             print('OK dil', vid, loc)
     print('Game Center hazir')
+
+
+def gckesif(g):
+    """Salt okuma: 1.4 sürümü ve Game Center bağlantılarını yazdırır."""
+    api = g['api']; a = g['app'](); aid = a['id']
+    ver = [v for v in api('GET', f'/v1/apps/{aid}/appStoreVersions')['data'] if v['attributes']['versionString'] == '1.4'][0]
+    vid = ver['id']; print('VER', vid, ver['attributes']['appStoreState'])
+    for p in [f'/v1/appStoreVersions/{vid}/gameCenterAppVersion', f'/v1/apps/{aid}/gameCenterDetail?include=gameCenterAppVersions,defaultLeaderboard',
+              f'/v1/apps/{aid}/reviewSubmissions?limit=5']:
+        r = api('GET', p, soft=True)
+        print('GET', p, '->', __import__('json').dumps(r)[:1500] if r else r)
+    d = api('GET', f'/v1/apps/{aid}/gameCenterDetail', soft=True)
+    if d and d.get('data'):
+        did = d['data']['id']
+        for lb in api('GET', f'/v1/gameCenterDetails/{did}/gameCenterLeaderboards?limit=10')['data']:
+            print('LB', lb['id'], lb['attributes'].get('vendorIdentifier'), lb['attributes'].get('archived'))
+            r = api('GET', f'/v1/gameCenterLeaderboards/{lb["id"]}/versions', soft=True)
+            print('  versions', __import__('json').dumps(r)[:600] if r else r)
+            r = api('GET', f'/v1/gameCenterLeaderboards/{lb["id"]}/releases', soft=True)
+            print('  releases', __import__('json').dumps(r)[:400] if r else r)
