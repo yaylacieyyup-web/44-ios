@@ -335,3 +335,26 @@ def gckesif(g):
             print('  versions', __import__('json').dumps(r)[:600] if r else r)
             r = api('GET', f'/v1/gameCenterLeaderboards/{lb["id"]}/releases', soft=True)
             print('  releases', __import__('json').dumps(r)[:400] if r else r)
+
+
+def gcsurum(g):
+    """Game Center'ı 1.4 sürümüne bağlar ve sıralamaları sürümle birlikte yayına hazırlar."""
+    import json as J
+    api = g['api']; a = g['app'](); aid = a['id']
+    rel = lambda t, i: {'data': {'type': t, 'id': i}}
+    ver = [v for v in api('GET', f'/v1/apps/{aid}/appStoreVersions')['data'] if v['attributes']['versionString'] == '1.4'][0]; vid = ver['id']
+    did = api('GET', f'/v1/apps/{aid}/gameCenterDetail')['data']['id']
+    cur = api('GET', f'/v1/appStoreVersions/{vid}/gameCenterAppVersion', soft=True)
+    if cur and cur.get('data'):
+        gav = cur['data']['id']; print('GC surum zaten bagli', gav)
+    else:
+        r = api('POST', '/v1/gameCenterAppVersions', {'data': {'type': 'gameCenterAppVersions', 'relationships': {'appStoreVersion': rel('appStoreVersions', vid)}}}, soft=True)
+        gav = r and r['data']['id']; print('OK GC surum', gav)
+    if gav:
+        api('POST', f'/v1/gameCenterDetails/{did}/relationships/gameCenterAppVersions', {'data': [{'type': 'gameCenterAppVersions', 'id': gav}]}, soft=True)
+        print('GC detay baglantisi denendi')
+    for lb in api('GET', f'/v1/gameCenterDetails/{did}/gameCenterLeaderboards?limit=10')['data']:
+        r = api('POST', '/v1/gameCenterLeaderboardReleases', {'data': {'type': 'gameCenterLeaderboardReleases', 'relationships': {
+            'gameCenterDetail': rel('gameCenterDetails', did), 'gameCenterLeaderboard': rel('gameCenterLeaderboards', lb['id'])}}}, soft=True)
+        print('RELEASE', lb['attributes']['vendorIdentifier'], 'OK' if r else 'olmadi')
+    print('SON', J.dumps(api('GET', f'/v1/appStoreVersions/{vid}/gameCenterAppVersion', soft=True))[:300])

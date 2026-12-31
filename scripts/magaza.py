@@ -44,6 +44,8 @@ elif cmd=='urunler':
     import magaza_yaz;magaza_yaz.urunler(globals())
 elif cmd=='ingilizce':
     import magaza_yaz;magaza_yaz.ingilizce(globals())
+elif cmd=='gcsurum':
+    import magaza_yaz;magaza_yaz.gcsurum(globals())
 elif cmd=='gckesif':
     import magaza_yaz;magaza_yaz.gckesif(globals())
 elif cmd=='gamecenter':
