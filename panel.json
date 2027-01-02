@@ -1,0 +1,108 @@
+{
+ "guncel": "2027-01-02 11:37 UTC",
+ "durum": "",
+ "gun": {
+  "20261227": {
+   "ilk": 2,
+   "sayfa": 5,
+   "gosterim": 13
+  },
+  "20261228": {
+   "gosterim": 24,
+   "sayfa": 6
+  },
+  "20261229": {
+   "ilk": 1,
+   "diger": 1,
+   "gosterim": 147
+  },
+  "20261230": {
+   "ilk": 6,
+   "gosterim": 663,
+   "sayfa": 24
+  },
+  "20261231": {
+   "diger": 2,
+   "yeniden": 1,
+   "gosterim": 455,
+   "sayfa": 5
+  }
+ },
+ "ulke": {
+  "TR": 7
+ },
+ "kaynak": {
+  "App Store search": 7
+ },
+ "src": {
+  "16b0c251-4a33-4b3a-9df6-0bc443425e93": {
+   "gun": {
+    "20261229": {
+     "ilk": 1,
+     "diger": 1,
+     "gosterim": 147
+    },
+    "20261230": {
+     "ilk": 6,
+     "gosterim": 663,
+     "sayfa": 24
+    },
+    "20261231": {
+     "diger": 2,
+     "yeniden": 1,
+     "gosterim": 455,
+     "sayfa": 5
+    },
+    "20261228": {
+     "gosterim": 24,
+     "sayfa": 6
+    }
+   },
+   "ulke": {
+    "TR": 7
+   },
+   "kaynak": {
+    "App Store search": 7
+   }
+  },
+  "a6a1b7f8-8fd8-4b05-962d-3d7bf36de0ed": {
+   "gun": {
+    "20261230": {
+     "ilk": 3,
+     "gosterim": 221,
+     "sayfa": 8
+    },
+    "20261229": {
+     "ilk": 1,
+     "diger": 1,
+     "gosterim": 49
+    },
+    "20261227": {
+     "ilk": 2,
+     "sayfa": 5,
+     "gosterim": 13
+    },
+    "20261228": {
+     "gosterim": 12,
+     "sayfa": 3
+    }
+   },
+   "ulke": {
+    "TR": 6
+   },
+   "kaynak": {
+    "App Store search": 5,
+    "App referrer": 1
+   }
+  }
+ },
+ "seg": [
+  "1e0c9bbb-9769-4374-8383-3e40d8ba98cf",
+  "71727ca2-180a-4ac5-906a-f0fa3c20a875",
+  "9176692f-a4a4-476e-b11e-8737407a45a0",
+  "94d53b7e-0635-48ee-a484-46dedd72c10d",
+  "9da1d193-8357-4256-804d-3b80fc5c3a62",
+  "b665c72d-71a2-44c0-a72b-869ed39d068f",
+  "e620b225-cdba-4727-8b3d-01174a44d23a"
+ ]
+}
